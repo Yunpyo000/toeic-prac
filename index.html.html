@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC Vocab Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E2A42;
+    --navy-deep:#141D30;
+    --paper:#F7F2E7;
+    --paper-dim:#EDE5D3;
+    --amber:#D9A44A;
+    --amber-deep:#8A6318;
+    --sage:#5E8368;
+    --sage-deep:#33472F;
+    --terracotta:#C1602D;
+    --terracotta-deep:#7A3A19;
+    --ink:#2B2A28;
+    --ink-soft:#5c584f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--navy-deep);
+    color:var(--paper);
+    font-family:'Inter','Noto Sans Thai',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 20px 60px;
+  }
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:2px solid var(--amber);
+    padding-bottom:14px;
+    margin-bottom:28px;
+  }
+  .masthead h1{
+    font-family:'Fraunces','Noto Sans Thai',serif;
+    font-weight:600;
+    font-size:30px;
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  .masthead .sub{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--amber);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-top:4px;
+  }
+  .file-no{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:#8892a6;
+    text-align:right;
+  }
+
+  /* ---- Setup screen ---- */
+  .panel{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    padding:32px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.35);
+  }
+  .panel h2{
+    font-family:'Fraunces','Noto Sans Thai',serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0 0 6px;
+  }
+  .panel p.desc{
+    color:var(--ink-soft);
+    font-size:14px;
+    margin:0 0 24px;
+  }
+  .field-label{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .choice-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .choice-card{
+    border:1.5px solid #d9cfb8;
+    background:#fff;
+    border-radius:5px;
+    padding:14px 14px;
+    cursor:pointer;
+    text-align:left;
+    transition:border-color .15s, transform .1s;
+    font-family:inherit;
+  }
+  .choice-card:hover{border-color:var(--amber-deep); transform:translateY(-1px);}
+  .choice-card.active{
+    border-color:var(--sage-deep);
+    background:#eef3ec;
+  }
+  .choice-card .name{
+    font-weight:600;
+    font-size:14.5px;
+    display:block;
+    margin-bottom:2px;
+  }
+  .choice-card .meta{
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .start-btn{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:var(--navy);
+    color:var(--paper);
+    border:none;
+    border-radius:4px;
+    padding:14px 22px;
+    cursor:pointer;
+    width:100%;
+  }
+  .start-btn:hover{background:var(--navy-deep);}
+
+  /* ---- Game screen ---- */
+  .hud{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:6px;
+    padding:12px 18px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .hud .stat{color:var(--ink-soft);}
+  .hud .stat b{color:var(--ink); font-weight:700;}
+  .hud .quit{
+    background:none;
+    border:1px solid #c9bfa4;
+    border-radius:4px;
+    padding:6px 10px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    font-family:inherit;
+    font-size:12px;
+  }
+
+  /* ---- Matching board (two columns, everything visible) ---- */
+  .match-board{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    background:var(--paper);
+    border-radius:6px;
+    padding:20px;
+  }
+  .match-col{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .match-col-label{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--ink-soft);
+    margin-bottom:2px;
+  }
+  .match-item{
+    background:#fff;
+    border:1.5px solid #d9cfb8;
+    border-radius:5px;
+    padding:11px 10px 11px 14px;
+    cursor:pointer;
+    color:var(--ink);
+    text-align:left;
+    transition:border-color .12s, background .12s, transform .1s;
+    display:flex;
+    flex-direction:column;
+  }
+  .match-item .item-main{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .match-item .item-text{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .match-item .txt{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    line-height:1.3;
+  }
+  .match-item.th .txt{font-family:'Noto Sans Thai',sans-serif; font-size:13.5px;}
+  .match-item .pos{
+    font-family:'Space Mono',monospace;
+    font-weight:400;
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-left:5px;
+  }
+  .match-item .phonetic{
+    font-family:'Space Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.2px;
+  }
+  .item-actions{display:flex; gap:6px; flex-shrink:0;}
+  .say-btn, .info-btn{
+    flex-shrink:0;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    border:1px solid #d9cfb8;
+    background:var(--paper-dim);
+    color:var(--ink-soft);
+    font-size:13px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    padding:0;
+  }
+  .info-btn{font-family:'Space Mono',monospace; font-weight:700; font-size:12px;}
+  .say-btn:hover, .info-btn:hover{border-color:var(--amber-deep); color:var(--amber-deep); background:#fff;}
+  .say-btn:active, .info-btn:active{transform:scale(0.92);}
+  .match-item.matched .say-btn{border-color:var(--sage-deep); color:var(--sage-deep);}
+  .match-item:hover:not(.matched):not(.selected){border-color:var(--amber-deep);}
+  .match-item.selected{
+    border-color:var(--navy);
+    background:#eef1f6;
+    transform:translateX(2px);
+  }
+  .match-item.wrong{
+    border-color:var(--terracotta-deep);
+    background:#f7e9e2;
+    animation:shake .28s;
+  }
+  .match-item.matched{
+    border-color:var(--sage-deep);
+    background:#eef3ec;
+    color:var(--sage-deep);
+    cursor:default;
+  }
+  .info-panel{
+    margin-top:9px;
+    padding-top:9px;
+    border-top:1px dashed #d9cfb8;
+    cursor:default;
+  }
+  .info-panel.hidden{display:none;}
+  .info-panel .extra-meanings{
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .info-panel .example-en{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-style:italic;
+    color:var(--ink);
+    margin-bottom:4px;
+    line-height:1.4;
+  }
+  .info-panel .example-th{
+    font-family:'Noto Sans Thai',sans-serif;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.4;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-4px);}
+    75%{transform:translateX(4px);}
+  }
+
+  /* ---- End screen ---- */
+  .end-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin:22px 0 26px;
+  }
+  .end-stat{
+    background:#fff;
+    border:1px solid #e2d9c2;
+    border-radius:5px;
+    padding:14px;
+    text-align:center;
+  }
+  .end-stat .val{
+    font-family:'Space Mono',monospace;
+    font-size:22px;
+    font-weight:700;
+    color:var(--navy);
+  }
+  .end-stat .lbl{
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-top:4px;
+  }
+  .btn-row{display:flex; gap:10px;}
+  .btn-secondary{
+    flex:1;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    background:#fff;
+    border:1.5px solid #c9bfa4;
+    color:var(--ink);
+    border-radius:4px;
+    padding:12px;
+    cursor:pointer;
+  }
+  .btn-secondary:hover{border-color:var(--navy);}
+
+  .hidden{display:none !important;}
+
+  @media (max-width:640px){
+    .match-item{font-size:12.5px; padding:11px 10px;}
+    .match-item.th{font-size:12px;}
+    .match-board{gap:10px; padding:14px;}
+    .panel{padding:22px;}
+    .masthead{flex-direction:column; align-items:flex-start; gap:6px;}
+    .hud{font-size:11.5px;}
+  }
+
+/* ============ HOME / NAV ============ */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.back-btn{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  background:var(--paper);
+  color:var(--ink);
+  border:1.5px solid #d9cfb8;
+  border-radius:4px;
+  padding:8px 14px;
+  cursor:pointer;
+}
+.back-btn:hover{border-color:var(--navy);}
+.mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.mode-card{
+  background:#fff;
+  border:1.5px solid #d9cfb8;
+  border-radius:6px;
+  padding:18px 16px;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .12s, transform .1s;
+}
+.mode-card:hover{border-color:var(--amber-deep); transform:translateY(-2px);}
+.mode-card .mode-icon{font-size:22px; margin-bottom:8px; display:block;}
+.mode-card .mode-title{
+  font-family:'Fraunces','Noto Sans Thai',serif;
+  font-weight:600;
+  font-size:16px;
+  color:var(--ink);
+  margin-bottom:4px;
+  display:block;
+}
+.mode-card .mode-desc{
+  font-size:12px;
+  color:var(--ink-soft);
+  line-height:1.4;
+  display:block;
+}
+@media (max-width:640px){ .mode-grid{grid-template-columns:1fr;} }
+
+/* ============ SETUP EXTRA (category source toggle) ============ */
+.cat-badge{
+  display:inline-block;
+  font-family:'Space Mono',monospace;
+  font-size:9.5px;
+  padding:2px 6px;
+  border-radius:3px;
+  margin-left:6px;
+  vertical-align:middle;
+}
+.cat-badge.custom{background:#e4ecf5; color:var(--navy);}
+.cat-badge.review{background:#f7e2d3; color:var(--terracotta-deep);}
+
+/* ============ QUIZ MODE ============ */
+.quiz-progress{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--ink-soft);
+  margin-bottom:10px;
+}
+.quiz-card{
+  background:var(--paper);
+  border-radius:6px;
+  padding:24px 20px;
+}
+.quiz-prompt-label{
+  font-family:'Space Mono',monospace;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  color:var(--ink-soft);
+  margin-bottom:10px;
+}
+.quiz-sentence{
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  margin-bottom:6px;
+}
+.quiz-sentence .blank{
+  display:inline-block;
+  min-width:70px;
+  border-bottom:2px solid var(--amber-deep);
+  color:transparent;
+}
+.quiz-sentence-th{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:13px;
+  color:var(--ink-soft);
+  margin-bottom:18px;
+}
+.quiz-meaning-prompt{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:19px;
+  font-weight:600;
+  color:var(--ink);
+  margin-bottom:20px;
+}
+.quiz-options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.quiz-option{
+  background:#fff;
+  border:1.5px solid #d9cfb8;
+  border-radius:5px;
+  padding:13px 10px;
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:var(--ink);
+  cursor:pointer;
+  text-align:center;
+  transition:border-color .12s, background .12s;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--amber-deep);}
+.quiz-option.correct{border-color:var(--sage-deep); background:#eef3ec; color:var(--sage-deep);}
+.quiz-option.wrong{border-color:var(--terracotta-deep); background:#f7e9e2; color:var(--terracotta-deep);}
+.quiz-option:disabled{cursor:default; opacity:0.85;}
+@media (max-width:640px){ .quiz-options{grid-template-columns:1fr;} }
+
+/* ============ FLASHCARD MODE ============ */
+.flash-progress{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--paper);
+  opacity:0.8;
+  margin-bottom:10px;
+  text-align:center;
+}
+.flash-wrap{
+  perspective:1400px;
+  max-width:420px;
+  margin:0 auto 20px;
+}
+.flash-card{
+  position:relative;
+  min-height:280px;
+  cursor:pointer;
+}
+.flash-inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  min-height:280px;
+  transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,.2,.2,1);
+}
+.flash-card.flipped .flash-inner{transform:rotateY(180deg);}
+.flash-face{
+  position:absolute;
+  inset:0;
+  background:var(--paper);
+  border-radius:8px;
+  backface-visibility:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:26px 22px;
+  box-shadow:0 14px 32px rgba(0,0,0,0.3);
+}
+.flash-back{transform:rotateY(180deg);}
+.flash-face .fc-word{
+  font-family:'Fraunces','Noto Sans Thai',serif;
+  font-weight:600;
+  font-size:28px;
+  color:var(--ink);
+  margin-bottom:6px;
+}
+.flash-face .fc-pos{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--ink-soft);
+  margin-bottom:10px;
+}
+.flash-face .fc-phonetic{
+  font-family:'Space Mono',monospace;
+  font-size:13px;
+  color:var(--amber-deep);
+  margin-bottom:16px;
+}
+.flash-face .fc-hint{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:12px;
+  color:var(--ink-soft);
+}
+.flash-face .fc-meaning{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-weight:600;
+  font-size:19px;
+  color:var(--ink);
+  margin-bottom:10px;
+}
+.flash-face .fc-extra{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:12px;
+  color:var(--ink-soft);
+  margin-bottom:14px;
+}
+.flash-face .fc-example{
+  font-family:'Inter',sans-serif;
+  font-style:italic;
+  font-size:12.5px;
+  color:var(--ink);
+  margin-bottom:4px;
+  line-height:1.4;
+}
+.flash-face .fc-example-th{
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  line-height:1.4;
+}
+.flash-btn-row{
+  display:flex;
+  gap:12px;
+  max-width:420px;
+  margin:0 auto;
+}
+.flash-btn{
+  flex:1;
+  font-family:'Space Mono',monospace;
+  font-size:13px;
+  letter-spacing:0.5px;
+  border:none;
+  border-radius:5px;
+  padding:15px;
+  cursor:pointer;
+  color:#fff;
+}
+.flash-btn.dontknow{background:var(--terracotta-deep);}
+.flash-btn.know{background:var(--sage-deep);}
+.flash-skip{
+  display:block;
+  margin:12px auto 0;
+  background:none;
+  border:none;
+  color:var(--paper);
+  opacity:0.7;
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  cursor:pointer;
+  text-decoration:underline;
+}
+
+/* ============ DASHBOARD ============ */
+.dash-summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:22px;
+}
+.dash-stat{
+  background:#fff;
+  border:1px solid #e2d9c2;
+  border-radius:5px;
+  padding:14px;
+  text-align:center;
+}
+.dash-stat .val{
+  font-family:'Space Mono',monospace;
+  font-size:22px;
+  font-weight:700;
+  color:var(--navy);
+}
+.dash-stat .lbl{
+  font-size:11px;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-top:4px;
+}
+.dash-cat-row{
+  margin-bottom:14px;
+}
+.dash-cat-label{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  color:var(--ink);
+  margin-bottom:5px;
+  font-family:'Noto Sans Thai',sans-serif;
+}
+.dash-cat-label b{font-family:'Space Mono',monospace; font-weight:700; color:var(--ink-soft); font-size:11px;}
+.dash-bar-track{
+  background:#ece3cd;
+  border-radius:6px;
+  height:10px;
+  overflow:hidden;
+}
+.dash-bar-fill{
+  height:100%;
+  background:var(--sage-deep);
+  border-radius:6px;
+  transition:width .3s;
+}
+.dash-history{
+  margin-top:22px;
+}
+.dash-history h3{
+  font-family:'Fraunces','Noto Sans Thai',serif;
+  font-size:15px;
+  margin:0 0 10px;
+}
+.dash-history-item{
+  display:flex;
+  justify-content:space-between;
+  font-size:12.5px;
+  padding:8px 0;
+  border-bottom:1px solid #ece3cd;
+  color:var(--ink-soft);
+}
+.dash-history-item b{color:var(--ink); font-family:'Noto Sans Thai',sans-serif;}
+.dash-empty{
+  color:var(--ink-soft);
+  font-size:13px;
+  text-align:center;
+  padding:20px 0;
+}
+
+/* ============ ADD WORD ============ */
+.form-field{margin-bottom:14px;}
+.form-field label{
+  display:block;
+  font-family:'Space Mono',monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.form-field input, .form-field textarea, .form-field select{
+  width:100%;
+  border:1.5px solid #d9cfb8;
+  border-radius:4px;
+  padding:10px 12px;
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:13.5px;
+  color:var(--ink);
+  background:#fff;
+}
+.form-field textarea{resize:vertical; min-height:50px;}
+.form-row2{display:grid; grid-template-columns:2fr 1fr; gap:10px;}
+.custom-list{margin-top:22px;}
+.custom-list h3{
+  font-family:'Fraunces','Noto Sans Thai',serif;
+  font-size:15px;
+  margin:0 0 10px;
+}
+.custom-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#fff;
+  border:1px solid #e2d9c2;
+  border-radius:5px;
+  padding:10px 12px;
+  margin-bottom:8px;
+}
+.custom-item .ci-text{font-size:13px;}
+.custom-item .ci-text b{font-family:'Inter',sans-serif;}
+.custom-item .ci-del{
+  background:none;
+  border:none;
+  color:var(--terracotta-deep);
+  cursor:pointer;
+  font-size:16px;
+  padding:2px 8px;
+}
+.form-msg{
+  font-size:12.5px;
+  color:var(--sage-deep);
+  margin-top:6px;
+  font-family:'Noto Sans Thai',sans-serif;
+}
+.autofill-btn{
+  margin-top:8px;
+  width:100%;
+  background:#fff;
+  border:1.5px dashed var(--amber-deep);
+  color:var(--amber-deep);
+  border-radius:4px;
+  padding:9px 10px;
+  font-family:'Noto Sans Thai',sans-serif;
+  font-size:12.5px;
+  cursor:pointer;
+}
+.autofill-btn:hover{background:#fdf6e9;}
+.autofill-btn:disabled{opacity:0.6; cursor:default;}
+.autofill-note{
+  font-size:11.5px;
+  color:var(--ink-soft);
+  font-family:'Noto Sans Thai',sans-serif;
+  margin:-8px 0 14px;
+}
+</style>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <h1>TOEIC Vocab Match</h1>
+      <div class="sub">Business English &middot; Study toolkit</div>
+    </div>
+    <div class="file-no" id="fileNo">FILE&nbsp;NO.&nbsp;000</div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="panel" id="homeScreen">
+    <h2>เลือกโหมดฝึก</h2>
+    <p class="desc">เลือกวิธีฝึกคำศัพท์ที่ต้องการ ระบบจะจำคำที่คุณตอบผิดบ่อยและให้คำเหล่านั้นออกมาซ้ำมากขึ้นในทุกโหมด</p>
+    <div class="mode-grid">
+      <button class="mode-card" data-mode="match">
+        <span class="mode-icon">&#128203;</span>
+        <span class="mode-title">จับคู่ศัพท์</span>
+        <span class="mode-desc">จิ้มจับคู่คำอังกฤษกับความหมายไทย</span>
+      </button>
+      <button class="mode-card" data-mode="quiz">
+        <span class="mode-icon">&#9999;&#65039;</span>
+        <span class="mode-title">ทำข้อสอบ</span>
+        <span class="mode-desc">โจทย์แบบเลือกตอบสไตล์ข้อสอบจริง</span>
+      </button>
+      <button class="mode-card" data-mode="flashcard">
+        <span class="mode-icon">&#127183;</span>
+        <span class="mode-title">Flashcard</span>
+        <span class="mode-desc">พลิกการ์ดท่องคำแบบไม่จับเวลา</span>
+      </button>
+      <button class="mode-card" data-mode="addword">
+        <span class="mode-icon">&#10133;</span>
+        <span class="mode-title">เพิ่มคำศัพท์ของฉัน</span>
+        <span class="mode-desc">ใส่คำใหม่ที่เจอเองพร้อมคำแปล</span>
+      </button>
+      <button class="mode-card" data-mode="dashboard" style="grid-column:1/-1;">
+        <span class="mode-icon">&#128202;</span>
+        <span class="mode-title">ความคืบหน้าของฉัน</span>
+        <span class="mode-desc">ดูสถิติว่าคำไหนจำได้แล้ว คำไหนต้องซ้อมเพิ่ม</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SETUP SCREEN (shared by match / quiz / flashcard) -->
+  <div class="hidden panel" id="setupScreen">
+    <div class="topbar"><button class="back-btn" id="setupBackBtn">&larr; กลับหน้าหลัก</button></div>
+    <h2 id="setupTitle">เลือกหมวดคำศัพท์</h2>
+    <p class="desc" id="setupDesc">คำศัพท์ที่ออกสอบบ่อยในข้อสอบ TOEIC</p>
+    <div class="field-label">หมวดคำศัพท์</div>
+    <div class="choice-row" id="categoryRow"></div>
+
+    <div id="difficultyBlock">
+      <div class="field-label">จำนวนคำต่อรอบ</div>
+      <div class="choice-row" id="difficultyRow"></div>
+    </div>
+
+    <button class="start-btn" id="startBtn">เริ่มเลย</button>
+  </div>
+
+  <!-- MATCH GAME SCREEN -->
+  <div class="hidden" id="gameScreen">
+    <div class="hud">
+      <div class="stat">เวลา <b id="hudTime">00:00</b></div>
+      <div class="stat">คู่ที่จับได้ <b id="hudPairs">0</b>/<span id="hudTotal">0</span></div>
+      <div class="stat">จิ้มผิด <b id="hudWrong">0</b></div>
+      <button class="quit" id="quitBtn">ยกเลิก</button>
+    </div>
+    <div class="match-board">
+      <div class="match-col" id="colEn">
+        <div class="match-col-label">English</div>
+      </div>
+      <div class="match-col" id="colTh">
+        <div class="match-col-label">ความหมาย</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH END SCREEN -->
+  <div class="hidden panel" id="endScreen">
+    <h2>จบเกม</h2>
+    <p class="desc" id="endDesc">คุณจับคู่คำศัพท์ครบทุกคู่แล้ว</p>
+    <div class="end-stats">
+      <div class="end-stat"><div class="val" id="endTime">00:00</div><div class="lbl">เวลาที่ใช้</div></div>
+      <div class="end-stat"><div class="val" id="endWrong">0</div><div class="lbl">จิ้มผิด</div></div>
+      <div class="end-stat"><div class="val" id="endAccuracy">0%</div><div class="lbl">ความแม่นยำ</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" id="replaySameBtn">เล่นซ้ำหมวดเดิม</button>
+      <button class="btn-secondary" id="replayHomeBtn">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="hidden" id="quizScreen">
+    <div class="hud">
+      <div class="stat">ข้อ <b id="quizNum">1</b>/<span id="quizTotal">0</span></div>
+      <div class="stat">ถูก <b id="quizCorrect">0</b></div>
+      <div class="stat">ผิด <b id="quizWrong">0</b></div>
+      <button class="quit" id="quizQuitBtn">ยกเลิก</button>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-prompt-label" id="quizPromptLabel">เลือกคำที่ถูกต้อง</div>
+      <div id="quizQuestionArea"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ END SCREEN -->
+  <div class="hidden panel" id="quizEndScreen">
+    <h2>สรุปผลข้อสอบ</h2>
+    <p class="desc" id="quizEndDesc"></p>
+    <div class="end-stats">
+      <div class="end-stat"><div class="val" id="quizEndScore">0/0</div><div class="lbl">คะแนน</div></div>
+      <div class="end-stat"><div class="val" id="quizEndAccuracy">0%</div><div class="lbl">ความแม่นยำ</div></div>
+      <div class="end-stat"><div class="val" id="quizEndWrongCount">0</div><div class="lbl">ข้อที่ผิด</div></div>
+    </div>
+    <div id="quizWrongList"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn-secondary" id="quizReplaySameBtn">ทำซ้ำหมวดเดิม</button>
+      <button class="btn-secondary" id="quizReplayHomeBtn">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- FLASHCARD SCREEN -->
+  <div class="hidden" id="flashScreen">
+    <div class="flash-progress"><span id="flashNum">1</span>/<span id="flashTotal">0</span> &middot; รู้แล้ว <span id="flashKnown">0</span> &middot; ยังไม่รู้ <span id="flashUnknown">0</span></div>
+    <div class="flash-wrap">
+      <div class="flash-card" id="flashCard">
+        <div class="flash-inner">
+          <div class="flash-face flash-front" id="flashFront"></div>
+          <div class="flash-face flash-back" id="flashBack"></div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-btn-row">
+      <button class="flash-btn dontknow" id="flashDontKnowBtn">ยังไม่รู้</button>
+      <button class="flash-btn know" id="flashKnowBtn">จำได้แล้ว</button>
+    </div>
+    <button class="flash-skip" id="flashQuitBtn">ออกจากโหมด Flashcard</button>
+  </div>
+
+  <!-- FLASHCARD END SCREEN -->
+  <div class="hidden panel" id="flashEndScreen">
+    <h2>ทบทวนครบแล้ว</h2>
+    <p class="desc" id="flashEndDesc"></p>
+    <div class="end-stats">
+      <div class="end-stat"><div class="val" id="flashEndKnown">0</div><div class="lbl">จำได้แล้ว</div></div>
+      <div class="end-stat"><div class="val" id="flashEndUnknown">0</div><div class="lbl">ยังไม่รู้</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" id="flashReviewAgainBtn">ทบทวนคำที่ยังไม่รู้อีกครั้ง</button>
+      <button class="btn-secondary" id="flashReplayHomeBtn">กลับหน้าหลัก</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div class="hidden panel" id="dashboardScreen">
+    <div class="topbar"><button class="back-btn" id="dashBackBtn">&larr; กลับหน้าหลัก</button></div>
+    <h2>ความคืบหน้าของฉัน</h2>
+    <div class="dash-summary">
+      <div class="dash-stat"><div class="val" id="dashTotalWords">0</div><div class="lbl">คำที่เคยฝึก</div></div>
+      <div class="dash-stat"><div class="val" id="dashMastered">0</div><div class="lbl">คำที่จำได้แม่น</div></div>
+      <div class="dash-stat"><div class="val" id="dashAccuracy">0%</div><div class="lbl">ความแม่นยำรวม</div></div>
+    </div>
+    <div id="dashCatBars"></div>
+    <div class="dash-history">
+      <h3>ประวัติการฝึกล่าสุด</h3>
+      <div id="dashHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- ADD WORD SCREEN -->
+  <div class="hidden panel" id="addwordScreen">
+    <div class="topbar"><button class="back-btn" id="addwordBackBtn">&larr; กลับหน้าหลัก</button></div>
+    <h2>เพิ่มคำศัพท์ของฉัน</h2>
+    <p class="desc">ใส่คำที่คุณเจอเองแล้วอยากจำ จะถูกเพิ่มเข้าไปในหมวด "คำศัพท์ของฉัน" เล่นได้ทั้งโหมดจับคู่ ข้อสอบ และ Flashcard</p>
+    <div class="form-row2">
+      <div class="form-field">
+        <label>คำศัพท์ภาษาอังกฤษ *</label>
+        <input type="text" id="fEn" placeholder="เช่น negotiate">
+        <button type="button" class="autofill-btn" id="fAutoBtn">&#10024; เติมข้อมูลอัตโนมัติ (ต้องมีเน็ต)</button>
+      </div>
+      <div class="form-field">
+        <label>ชนิดคำ</label>
+        <select id="fPos">
+          <option value="n.">n.</option>
+          <option value="v.">v.</option>
+          <option value="adj.">adj.</option>
+          <option value="adv.">adv.</option>
+          <option value="phrv.">phrv.</option>
+        </select>
+      </div>
+    </div>
+    <div class="autofill-note" id="fAutoNote">แปลด้วยระบบอัตโนมัติจากอินเทอร์เน็ต อาจไม่แม่นยำ 100% กรุณาตรวจสอบก่อนบันทึก</div>
+    <div class="form-field">
+      <label>คำอ่านไทย (ไม่บังคับ)</label>
+      <input type="text" id="fPhonetic" placeholder="เช่น นิ-โก-ชิ-เอท">
+    </div>
+    <div class="form-field">
+      <label>ความหมายหลัก *</label>
+      <input type="text" id="fMeaning1" placeholder="เช่น เจรจาต่อรอง">
+    </div>
+    <div class="form-row2">
+      <div class="form-field">
+        <label>ความหมายเพิ่มเติม 1 (ไม่บังคับ)</label>
+        <input type="text" id="fMeaning2">
+      </div>
+      <div class="form-field">
+        <label>ความหมายเพิ่มเติม 2 (ไม่บังคับ)</label>
+        <input type="text" id="fMeaning3">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>ตัวอย่างประโยค (ไม่บังคับ)</label>
+      <textarea id="fExample" placeholder="ตัวอย่างประโยคภาษาอังกฤษ"></textarea>
+    </div>
+    <div class="form-field">
+      <label>คำแปลประโยคตัวอย่าง (ไม่บังคับ)</label>
+      <textarea id="fExampleTh" placeholder="คำแปลภาษาไทยของประโยคตัวอย่าง"></textarea>
+    </div>
+    <button class="start-btn" id="fSaveBtn">บันทึกคำศัพท์</button>
+    <div class="form-msg hidden" id="fMsg">บันทึกแล้ว!</div>
+
+    <div class="custom-list">
+      <h3>คำศัพท์ของฉัน (<span id="customCount">0</span> คำ)</h3>
+      <div id="customListArea"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+const WORD_BANK = {
+  finance: {
+    name: "เศรษฐศาสตร์ / การเงิน",
+    words: [
+      { en:"assets", pos:"n.", phonetic:"แอส-เซ็ทส์", meanings:["สินทรัพย์","ทรัพย์สิน","ของมีค่าที่แปลงเป็นเงินได้"],
+        example:"By the end of 2020 the company had assets of 200 billion dollars.",
+        exampleTh:"ภายในสิ้นปี 2020 บริษัทมีสินทรัพย์มูลค่า 2 แสนล้านดอลลาร์" },
+      { en:"bank note", pos:"n.", phonetic:"แบงค์-โน้ท", meanings:["ธนบัตร","แบงก์","เงินกระดาษ"],
+        example:"And occasionally small finds, some coins; a banknote in a pocket.",
+        exampleTh:"และบางครั้งก็เจอของเล็กๆ น้อยๆ เหรียญบ้าง ธนบัตรในกระเป๋าบ้าง" },
+      { en:"bank draft", pos:"n.", phonetic:"แบงค์-ดราฟท์", meanings:["ใบสั่งจ่ายเงินธนาคาร","ดราฟต์ธนาคาร","ตั๋วแลกเงินธนาคาร"],
+        example:"Payment by cheque or cashier's cheque or bank draft dated within September 30, 2021.",
+        exampleTh:"ชำระเงินด้วยเช็ค แคชเชียร์เช็ค หรือดราฟต์ธนาคารที่ลงวันที่ภายในวันที่ 30 กันยายน 2021" },
+      { en:"bankrupt", pos:"adj.", phonetic:"แบงค์-รัพท์", meanings:["ล้มละลาย","หมดตัว","สิ้นเนื้อประดาตัว"],
+        example:"Then he declares the company bankrupt before paying off the promissory note, canceling the debt.",
+        exampleTh:"จากนั้นเขาก็ประกาศให้บริษัทล้มละลายก่อนจะชำระตั๋วสัญญาใช้เงิน เพื่อยกเลิกหนี้สินทั้งหมด" },
+      { en:"bankruptcy", pos:"n.", phonetic:"แบงค์-รัพท์-ซี", meanings:["การล้มละลาย","ภาวะสิ้นเนื้อประดาตัว","การหมดสภาพทางการเงิน"],
+        example:"I have to summarize all those cases in bankruptcy over there.",
+        exampleTh:"ผมต้องสรุปคดีล้มละลายทั้งหมดที่นั่น" },
+      { en:"beneficiary", pos:"n.", phonetic:"เบน-นิ-ฟิช-เชีย-รี", meanings:["ผู้รับผลประโยชน์","ผู้รับมรดก","ผู้รับเงินประกัน"],
+        example:"The beneficiary will receive money on the same day or on the next working day.",
+        exampleTh:"ผู้รับผลประโยชน์จะได้รับเงินในวันเดียวกันหรือวันทำการถัดไป" },
+      { en:"benefit", pos:"n.", phonetic:"เบน-นิ-ฟิท", meanings:["ผลประโยชน์","ประโยชน์","สวัสดิการ"],
+        example:"Mutual trading will be the biggest benefit of both nations.",
+        exampleTh:"การค้าขายร่วมกันจะเป็นผลประโยชน์ที่ใหญ่ที่สุดของทั้งสองประเทศ" },
+      { en:"bill", pos:"n.", phonetic:"บิล", meanings:["ใบแจ้งหนี้","บิลเรียกเก็บเงิน","ใบเสร็จค่าใช้จ่าย"],
+        example:"This is the bill from the hotel where we stayed.",
+        exampleTh:"นี่คือใบแจ้งหนี้จากโรงแรมที่เราเข้าพัก" },
+      { en:"cash", pos:"n.", phonetic:"แคช", meanings:["เงินสด","เงินสดพร้อมใช้","เงินที่จับต้องได้"],
+        example:"The shop charges less if the customer pays in cash.",
+        exampleTh:"ร้านคิดราคาถูกลงถ้าลูกค้าจ่ายด้วยเงินสด" },
+      { en:"charge", pos:"n.", phonetic:"ชาร์จ", meanings:["ค่าธรรมเนียม","ค่าบริการ","ค่าใช้จ่ายที่เรียกเก็บ"],
+        example:"There is a charge for the use of the swimming pool.",
+        exampleTh:"มีค่าธรรมเนียมสำหรับการใช้สระว่ายน้ำ" },
+      { en:"customs", pos:"n.", phonetic:"คัส-เทิมส์", meanings:["ภาษีศุลกากร","ด่านศุลกากร","พิธีการทางศุลกากร"],
+        example:"Any customs or import duties are charged once the parcel reaches its destination country.",
+        exampleTh:"ภาษีศุลกากรหรือภาษีนำเข้าจะถูกเรียกเก็บเมื่อพัสดุไปถึงประเทศปลายทาง" },
+      { en:"currency", pos:"n.", phonetic:"เคอ-เริน-ซี", meanings:["เงินตรา","สกุลเงิน","เงินที่ใช้หมุนเวียน"],
+        example:"The bank can supply you with foreign currency.",
+        exampleTh:"ธนาคารสามารถแลกเงินตราต่างประเทศให้คุณได้" },
+      { en:"debt", pos:"n.", phonetic:"เด็ท", meanings:["หนี้, หนี้สิน","ภาระหนี้","เงินที่ติดค้าง"],
+        example:"She had debts of over £200,000.",
+        exampleTh:"เธอมีหนี้สินมากกว่า 200,000 ปอนด์" },
+      { en:"debit", pos:"v.", phonetic:"เด็บ-บิท", meanings:["หักบัญชี","ตัดเงินจากบัญชี","หักเงินออก"],
+        example:"Please authorise us to debit your account and, where possible, give a day-time telephone number in case of query.",
+        exampleTh:"กรุณาอนุญาตให้เราหักเงินจากบัญชีของท่าน และถ้าเป็นไปได้ ขอเบอร์โทรศัพท์ที่ติดต่อได้ในเวลากลางวันเผื่อมีข้อสงสัย" },
+      { en:"deflation", pos:"n.", phonetic:"ดิ-เฟล-ชั่น", meanings:["การชะลอตัวทางเศรษฐกิจ","ภาวะเงินฝืด","การหดตัวของราคาสินค้า"],
+        example:"Obviously a process of balanced deflation would entail no alteration of the real wage rate.",
+        exampleTh:"เห็นได้ชัดว่ากระบวนการเงินฝืดที่สมดุลจะไม่ทำให้อัตราค่าจ้างที่แท้จริงเปลี่ยนแปลงไป" },
+      { en:"demand", pos:"n.", phonetic:"ดิ-มานด์", meanings:["ความต้องการ","อุปสงค์","การเรียกร้อง"],
+        example:"It follows that their demand for bank deposits is also growing at twice the rate of growth of nominal income.",
+        exampleTh:"ดังนั้นความต้องการเงินฝากธนาคารของพวกเขาจึงเติบโตเร็วเป็นสองเท่าของอัตราการเติบโตของรายได้ที่เป็นตัวเงิน" },
+      { en:"deposit", pos:"n.", phonetic:"ดิ-พอส-สิท", meanings:["เงินฝาก","เงินมัดจำ","เงินวางประกัน"],
+        example:"I'd like to make a deposit into my savings account.",
+        exampleTh:"ผมอยากฝากเงินเข้าบัญชีออมทรัพย์ของผม" },
+      { en:"donation", pos:"n.", phonetic:"โด-เน-ชั่น", meanings:["การบริจาค","เงินบริจาค","ของบริจาค"],
+        example:"Any donation however small, will be gratefully received.",
+        exampleTh:"เงินบริจาคไม่ว่าจะน้อยแค่ไหนก็จะได้รับความขอบคุณอย่างยิ่ง" },
+      { en:"earn", pos:"v.", phonetic:"เอิร์น", meanings:["ได้รับ, มีรายได้","หาเงินได้","ได้กำไร"],
+        example:"He earns nearly £10,000 a year.",
+        exampleTh:"เขาหาเงินได้เกือบ 10,000 ปอนด์ต่อปี" },
+      { en:"earnings", pos:"n.", phonetic:"เอิร์น-นิ่งส์", meanings:["รายได้, ผลกำไร","ค่าตอบแทน","ผลตอบแทน"],
+        example:"The company's earnings have dropped by 4% in the first quarter.",
+        exampleTh:"รายได้ของบริษัทลดลง 4% ในไตรมาสแรก" },
+      { en:"economic", pos:"adj.", phonetic:"เอ-โค-นอม-มิค", meanings:["เกี่ยวกับเศรษฐกิจ","ทางเศรษฐกิจ","ด้านเศรษฐกิจ"],
+        example:"Economic growth is slow.",
+        exampleTh:"การเติบโตทางเศรษฐกิจเป็นไปอย่างเชื่องช้า" },
+      { en:"economical", pos:"adj.", phonetic:"เอ-โค-นอม-มิ-เคิล", meanings:["ประหยัด","คุ้มค่า","ใช้จ่ายอย่างระมัดระวัง"],
+        example:"Tim's a very economical person, he always looks around for the best buys.",
+        exampleTh:"ทิมเป็นคนที่ประหยัดมาก เขามักจะหาของที่คุ้มค่าที่สุดอยู่เสมอ" },
+      { en:"economics", pos:"n.", phonetic:"เอ-โค-นอม-มิคส์", meanings:["เศรษฐศาสตร์","วิชาเศรษฐศาสตร์","ศาสตร์ด้านเศรษฐกิจ"],
+        example:"She received a master's degree in agricultural economics and a doctorate in economics and marketing from Chulalongkorn University.",
+        exampleTh:"เธอได้ปริญญาโทด้านเศรษฐศาสตร์การเกษตรและปริญญาเอกด้านเศรษฐศาสตร์และการตลาดจากจุฬาลงกรณ์มหาวิทยาลัย" },
+      { en:"economy", pos:"n.", phonetic:"อี-คอน-โน-มี", meanings:["เศรษฐกิจ","การใช้ทรัพยากรอย่างประหยัด","ระบบเศรษฐกิจ"],
+        example:"Not insuring your belongings is a false economy.",
+        exampleTh:"การไม่ทำประกันทรัพย์สินของคุณคือการประหยัดที่ผิดพลาด" },
+      { en:"famine", pos:"n.", phonetic:"แฟม-มิน", meanings:["ภาวะข้าวยากหมากแพง","ความอดอยาก","การขาดแคลนอาหารรุนแรง"],
+        example:"Millions of people in Africa continue to die because of war and famine.",
+        exampleTh:"ผู้คนหลายล้านคนในแอฟริกายังคงเสียชีวิตจากสงครามและความอดอยาก" },
+      { en:"fee", pos:"n.", phonetic:"ฟี", meanings:["ค่าธรรมเนียม","ค่าบริการ","ค่าสมาชิก"],
+        example:"You can use the gym and pool for a fee of £45 a month.",
+        exampleTh:"คุณสามารถใช้ยิมและสระว่ายน้ำได้ด้วยค่าธรรมเนียม 45 ปอนด์ต่อเดือน" },
+      { en:"finance", pos:"n.", phonetic:"ไฟ-แนนซ์", meanings:["การเงิน","กิจการด้านการเงิน","เงินทุน"],
+        example:"He was an expert in finance and advised people where to invest their money.",
+        exampleTh:"เขาเป็นผู้เชี่ยวชาญด้านการเงินและให้คำแนะนำผู้คนว่าจะลงทุนเงินที่ไหน" },
+      { en:"fund", pos:"n.", phonetic:"ฟันด์", meanings:["กองทุน","เงินทุน","แหล่งเงิน"],
+        example:"The government agreed to create a fund to help develop rural areas.",
+        exampleTh:"รัฐบาลตกลงที่จะจัดตั้งกองทุนเพื่อช่วยพัฒนาพื้นที่ชนบท" },
+      { en:"fundraising", pos:"n.", phonetic:"ฟันด์-เรส-ซิ่ง", meanings:["การระดมทุน","การหาทุน","กิจกรรมระดมเงิน"],
+        example:"Now she has joined the Breakthrough fundraising drive to build a research centre in Thailand.",
+        exampleTh:"ตอนนี้เธอได้เข้าร่วมแคมเปญระดมทุน Breakthrough เพื่อสร้างศูนย์วิจัยในประเทศไทย" },
+      { en:"hardship", pos:"n.", phonetic:"ฮาร์ด-ชิพ", meanings:["ความทุกข์ยาก","ความยากลำบาก","ความเดือดร้อน"],
+        example:"Many students are suffering severe financial hardship.",
+        exampleTh:"นักศึกษาจำนวนมากกำลังประสบความยากลำบากทางการเงินอย่างรุนแรง" },
+      { en:"heritage", pos:"n.", phonetic:"เฮ-ริ-เทจ", meanings:["มรดก","มรดกทางวัฒนธรรม","สิ่งที่สืบทอดมา"],
+        example:"Our aim is to make the performing arts, museums and our heritage accessible to all.",
+        exampleTh:"เป้าหมายของเราคือทำให้ศิลปะการแสดง พิพิธภัณฑ์ และมรดกของเราเข้าถึงได้สำหรับทุกคน" },
+      { en:"income", pos:"n.", phonetic:"อิน-คัม", meanings:["รายได้","รายรับ","เงินที่ได้รับ"],
+        example:"Braund's annual income is just over $50,000.",
+        exampleTh:"รายได้ต่อปีของบราวด์อยู่ที่มากกว่า 50,000 ดอลลาร์เล็กน้อย" },
+      { en:"inflation", pos:"n.", phonetic:"อิน-เฟล-ชั่น", meanings:["ภาวะเงินเฟ้อ","การขยายตัวของราคาสินค้า","ค่าเงินลดลง"],
+        example:"The inflation rate rose to 4.5% last month.",
+        exampleTh:"อัตราเงินเฟ้อเพิ่มขึ้นเป็น 4.5% เมื่อเดือนที่แล้ว" },
+      { en:"invest", pos:"v.", phonetic:"อิน-เวสท์", meanings:["ลงทุน","นำเงินไปลงทุน","ใส่เงินลงทุน"],
+        example:"I want to invest the money my aunt left me.",
+        exampleTh:"ผมอยากนำเงินที่ป้าทิ้งไว้ให้ไปลงทุน" },
+      { en:"investment", pos:"n.", phonetic:"อิน-เวสท์-เมินท์", meanings:["การลงทุน","เงินลงทุน","สิ่งที่ลงทุนไว้"],
+        example:"We have the largest investment in microelectronics technology of any company in the world.",
+        exampleTh:"เรามีการลงทุนในเทคโนโลยีไมโครอิเล็กทรอนิกส์มากที่สุดเมื่อเทียบกับบริษัทอื่นใดในโลก" },
+      { en:"joint venture", pos:"n.", phonetic:"จอยท์-เวน-เชอร์", meanings:["การร่วมลงทุน","กิจการร่วมค้า","การลงทุนร่วมกัน"],
+        example:"Under the joint venture the council will pay nothing, while profits will accrue to Biomass.",
+        exampleTh:"ภายใต้กิจการร่วมค้านี้ สภาจะไม่ต้องจ่ายเงินเลย ในขณะที่กำไรจะตกเป็นของไบโอแมส" },
+      { en:"loan", pos:"n./v.", phonetic:"โลน", meanings:["เงินกู้ / ให้กู้","สินเชื่อ","เงินยืม"],
+        example:"I had to take out a loan to buy my car.",
+        exampleTh:"ผมต้องกู้เงินเพื่อซื้อรถของผม" },
+      { en:"lucrative", pos:"adj.", phonetic:"ลู-คระ-ทิฟ", meanings:["ที่ให้กำไรงาม","ทำกำไรได้ดี","ร่ำรวย"],
+        example:"Catering is a very lucrative business if you succeed in it.",
+        exampleTh:"ธุรกิจจัดเลี้ยงเป็นธุรกิจที่ทำกำไรได้ดีมากถ้าคุณทำสำเร็จ" },
+      { en:"landlord / landlady", pos:"n.", phonetic:"แลนด์-ลอร์ด / แลนด์-เลดี้", meanings:["เจ้าของบ้านเช่า","เจ้าของที่ดิน","เจ้าของอพาร์ตเมนต์"],
+        example:"The newspaper is negotiating with its landlord to reduce its rent.",
+        exampleTh:"หนังสือพิมพ์กำลังเจรจากับเจ้าของบ้านเช่าเพื่อขอลดค่าเช่า" },
+      { en:"license", pos:"n.", phonetic:"ไล-เซินส์", meanings:["ใบอนุญาต","ใบรับรอง","สิทธิ์ตามกฎหมาย"],
+        example:"The vaccine has been licensed by the US Food and Drug Administration.",
+        exampleTh:"วัคซีนนี้ได้รับใบอนุญาตจากสำนักงานคณะกรรมการอาหารและยาของสหรัฐฯ" },
+      { en:"monetary", pos:"adj.", phonetic:"มอน-นิ-เทอ-รี", meanings:["เกี่ยวกับเงิน","ทางการเงิน","ด้านการเงิน"],
+        example:"There's only one conclusion to make about this data on monetary growth.",
+        exampleTh:"มีข้อสรุปเพียงข้อเดียวเกี่ยวกับข้อมูลการเติบโตทางการเงินชุดนี้" },
+      { en:"mortgage", pos:"n.", phonetic:"มอร์-เกจ", meanings:["การจำนอง","สัญญาจำนองบ้าน","หนี้ผ่อนบ้าน"],
+        example:"We decided to use Fred's redundancy money to pay off the mortgage.",
+        exampleTh:"เราตัดสินใจใช้เงินชดเชยออกจากงานของเฟร็ดไปผ่อนชำระค่าจำนองบ้าน" },
+      { en:"obligation", pos:"n.", phonetic:"ออบ-ลิ-เก-ชั่น", meanings:["ภาระผูกพัน","หน้าที่ที่ต้องทำ","พันธะ"],
+        example:"Greater resources are needed to meet these obligations.",
+        exampleTh:"จำเป็นต้องใช้ทรัพยากรมากขึ้นเพื่อให้เป็นไปตามภาระผูกพันเหล่านี้" },
+      { en:"owe", pos:"v.", phonetic:"โอว์", meanings:["ติดหนี้","เป็นหนี้","ค้างชำระ"],
+        example:"I owe a great deal to my publishers, who helped me to finish writing the book.",
+        exampleTh:"ผมเป็นหนี้บุญคุณสำนักพิมพ์ของผมมาก ที่ช่วยให้ผมเขียนหนังสือเล่มนี้จนจบ" },
+      { en:"overdraft", pos:"n.", phonetic:"โอ-เวอร์-ดราฟท์", meanings:["เงินเบิกเกินบัญชี","วงเงินเบิกเกินบัญชี","หนี้เบิกเกินบัญชี"],
+        example:"They had been given borrowing and overdraft facilities.",
+        exampleTh:"พวกเขาได้รับสิทธิ์ในการกู้ยืมและเบิกเงินเกินบัญชี" },
+      { en:"payment", pos:"n.", phonetic:"เพย์-เมินท์", meanings:["การชำระเงิน","เงินที่จ่าย","ค่างวด"],
+        example:"An overdraft offered more flexibility but higher cost.",
+        exampleTh:"การเบิกเงินเกินบัญชีให้ความยืดหยุ่นมากกว่าแต่มีต้นทุนสูงกว่า" },
+      { en:"prosperous", pos:"adj.", phonetic:"พรอส-เพอ-เริส", meanings:["ร่ำรวย, เฟื่องฟู","รุ่งเรือง","มั่งคั่ง"],
+        example:"Deng was the son of a prosperous landowner.",
+        exampleTh:"เติ้งเป็นลูกชายของเจ้าของที่ดินผู้มั่งคั่ง" },
+      { en:"profit", pos:"n.", phonetic:"พรอฟ-ฟิท", meanings:["กำไร","ผลกำไร","รายได้ส่วนเกิน"],
+        example:"The shop's daily profit is usually around $400.",
+        exampleTh:"กำไรต่อวันของร้านมักจะอยู่ที่ประมาณ 400 ดอลลาร์" },
+      { en:"profitability", pos:"n.", phonetic:"พรอฟ-ฟิ-ทะ-บิล-ลิ-ที", meanings:["การได้กำไร","ความสามารถในการทำกำไร","ระดับผลกำไร"],
+        example:"They plan to increase profitability by making the factory more efficient.",
+        exampleTh:"พวกเขาวางแผนเพิ่มผลกำไรด้วยการทำให้โรงงานมีประสิทธิภาพมากขึ้น" },
+      { en:"profitable", pos:"adj.", phonetic:"พรอฟ-ฟิ-ทะ-เบิล", meanings:["ซึ่งได้ผลกำไร","ทำกำไรได้","คุ้มค่า"],
+        example:"It is a profitable business but there is evidence of some slack time.",
+        exampleTh:"เป็นธุรกิจที่ทำกำไรได้ แต่ก็มีหลักฐานว่ามีช่วงเวลาที่งานหย่อนอยู่บ้าง" },
+      { en:"recession", pos:"n.", phonetic:"รี-เซส-ชั่น", meanings:["ภาวะเศรษฐกิจถดถอย","เศรษฐกิจตกต่ำ","ภาวะซบเซาทางเศรษฐกิจ"],
+        example:"There is deep recession in the UK.",
+        exampleTh:"สหราชอาณาจักรกำลังเผชิญภาวะเศรษฐกิจถดถอยอย่างหนัก" },
+      { en:"receipt", pos:"n.", phonetic:"รี-ซีท", meanings:["ใบเสร็จรับเงิน","ใบรับเงิน","หลักฐานการชำระเงิน"],
+        example:"Keep your receipt in case you want to bring it back.",
+        exampleTh:"เก็บใบเสร็จไว้เผื่อคุณต้องการนำสินค้ามาคืน" },
+      { en:"repayment", pos:"n.", phonetic:"รี-เพย์-เมินท์", meanings:["การชำระคืน","การใช้หนี้คืน","การคืนเงิน"],
+        example:"They're demanding repayment for the cost of the uniforms.",
+        exampleTh:"พวกเขากำลังเรียกร้องให้ชำระคืนค่าเครื่องแบบ" },
+      { en:"savings", pos:"n.", phonetic:"เซฟ-วิ่งส์", meanings:["เงินออม, เงินสะสม","เงินเก็บ","ทรัพย์สินที่ออมไว้"],
+        example:"Under his original proposal, much of the savings would have gone to the wealthy.",
+        exampleTh:"ตามข้อเสนอเดิมของเขา เงินออมส่วนใหญ่จะตกไปอยู่กับคนรวย" },
+      { en:"taxation", pos:"n.", phonetic:"แทค-เซ-ชั่น", meanings:["ภาษีอากร","ระบบภาษี","การเก็บภาษี"],
+        example:"No order for costs save legal aid taxation.",
+        exampleTh:"ไม่มีคำสั่งให้จ่ายค่าใช้จ่าย ยกเว้นการประเมินภาษีเพื่อความช่วยเหลือทางกฎหมาย" },
+      { en:"transaction", pos:"n.", phonetic:"แทรน-แซค-ชั่น", meanings:["ธุรกรรม","การทำธุรกรรม","การซื้อขาย"],
+        example:"When the transaction is complete it will be at least two weeks before you receive your copy of the contract.",
+        exampleTh:"เมื่อธุรกรรมเสร็จสมบูรณ์ จะใช้เวลาอย่างน้อยสองสัปดาห์ก่อนที่คุณจะได้รับสำเนาสัญญา" },
+      { en:"withdraw", pos:"v.", phonetic:"วิธ-ดรอว์", meanings:["ถอน (เงิน)","เบิกเงินออก","นำเงินออกจากบัญชี"],
+        example:"I'd like to withdraw £300 from my current account.",
+        exampleTh:"ผมอยากถอนเงิน 300 ปอนด์จากบัญชีกระแสรายวันของผม" }
+    ]
+  },
+  travel: {
+    name: "ท่องเที่ยว",
+    words: [
+      { en:"apologize", pos:"v.", phonetic:"อะ-พอล-โล-ไจซ์", meanings:["ขอโทษ","กล่าวขออภัย","แสดงความเสียใจ"],
+        example:"I'm so sorry, I do apologize.",
+        exampleTh:"ผมเสียใจมาก ผมขอโทษจริงๆ" },
+      { en:"arrival", pos:"n.", phonetic:"อะ-ไรฟ-เวิล", meanings:["การมาถึง","การเดินทางถึง","ช่วงเวลาที่มาถึง"],
+        example:"A deposit is payable on arrival.",
+        exampleTh:"ต้องชำระเงินมัดจำเมื่อเดินทางมาถึง" },
+      { en:"arrive", pos:"v.", phonetic:"อะ-ไรฟว์", meanings:["มาถึง","เดินทางถึง","ไปถึงที่หมาย"],
+        example:"Give me a call to let me know you've arrived safely.",
+        exampleTh:"โทรบอกผมด้วยว่าคุณเดินทางถึงอย่างปลอดภัยแล้ว" },
+      { en:"aircraft", pos:"n.", phonetic:"แอร์-คราฟท์", meanings:["เครื่องบิน, อากาศยาน","ยานบิน","เครื่องบินโดยสาร"],
+        example:"Eventually a man from the tower arrived, and a little bus came to take us to the aircraft.",
+        exampleTh:"ในที่สุดเจ้าหน้าที่จากหอบังคับการก็มาถึง และรถบัสคันเล็กก็มารับเราไปยังเครื่องบิน" },
+      { en:"aisle", pos:"n.", phonetic:"ไอล์", meanings:["ทางเดินระหว่างที่นั่ง","ช่องทางเดิน","ทางเดินกลาง"],
+        example:"Would you like a window seat or an aisle seat?",
+        exampleTh:"คุณต้องการที่นั่งริมหน้าต่างหรือริมทางเดิน" },
+      { en:"appetizer", pos:"n.", phonetic:"แอพ-พิ-ไท-เซอร์", meanings:["อาหารเรียกน้ำย่อย","อาหารเรียกน้ำย่อยก่อนอาหารหลัก","สตาร์ทเตอร์"],
+        example:"In general, the appetizers are better than the entrees.",
+        exampleTh:"โดยทั่วไปแล้ว อาหารเรียกน้ำย่อยอร่อยกว่าอาหารจานหลัก" },
+      { en:"baggage", pos:"n.", phonetic:"แบ็ก-เกจ", meanings:["กระเป๋าเดินทาง","สัมภาระ","ของใช้ที่นำติดตัว"],
+        example:"Check your baggage in at the desk.",
+        exampleTh:"เช็คอินกระเป๋าเดินทางของคุณที่เคาน์เตอร์" },
+      { en:"belongings", pos:"n.", phonetic:"บิ-ลอง-กิ้งส์", meanings:["สมบัติส่วนตัว, ข้าวของ","ทรัพย์สินส่วนตัว","ของใช้ส่วนตัว"],
+        example:"They packed all their belongings into the car and left the city that night.",
+        exampleTh:"พวกเขาขนข้าวของทั้งหมดขึ้นรถและออกจากเมืองในคืนนั้น" },
+      { en:"beverage", pos:"n.", phonetic:"เบฟ-เวอ-ริจ", meanings:["เครื่องดื่ม","น้ำดื่ม","ของดื่ม"],
+        example:"Non-alcoholic beverages will be on sale in the foyer.",
+        exampleTh:"เครื่องดื่มที่ไม่มีแอลกอฮอล์จะมีจำหน่ายที่บริเวณโถงทางเข้า" },
+      { en:"cabin crew", pos:"n.", phonetic:"แคบ-บิน ครู", meanings:["ลูกเรือ","พนักงานต้อนรับบนเครื่องบิน","ทีมงานบนเครื่องบิน"],
+        example:"The airline will run 13 former Dan Air short-haul routes from Gatwick, using its existing flight and cabin crew.",
+        exampleTh:"สายการบินจะให้บริการเส้นทางระยะสั้นเดิม 13 เส้นทางของ Dan Air จากสนามบินแกตวิก โดยใช้นักบินและลูกเรือที่มีอยู่" },
+      { en:"capital", pos:"n.", phonetic:"แคพ-พิ-เทิล", meanings:["เมืองหลวง","เงินทุน","ทุนทรัพย์"],
+        example:"Washington D.C., the capital of the United States.",
+        exampleTh:"วอชิงตัน ดี.ซี. คือเมืองหลวงของสหรัฐอเมริกา" },
+      { en:"cashier", pos:"n.", phonetic:"แคช-เชียร์", meanings:["พนักงานรับจ่ายเงิน","แคชเชียร์","พนักงานเก็บเงิน"],
+        example:"Go to the cashier to settle the account, and go to the pharmacy to pick up the prescription.",
+        exampleTh:"ไปที่แคชเชียร์เพื่อชำระค่าใช้จ่าย แล้วไปที่ร้านขายยาเพื่อรับยาตามใบสั่งแพทย์" },
+      { en:"celebration", pos:"n.", phonetic:"เซล-เลอ-เบร-ชั่น", meanings:["การเฉลิมฉลอง","งานฉลอง","การจัดงานรื่นเริง"],
+        example:"The show is a celebration of new young talent.",
+        exampleTh:"การแสดงนี้เป็นการเฉลิมฉลองความสามารถของคนรุ่นใหม่" },
+      { en:"celebrate", pos:"v.", phonetic:"เซล-เลอ-เบรท", meanings:["ฉลอง","จัดงานเฉลิมฉลอง","ร่วมยินดี"],
+        example:"It's Dad's birthday and we're going out for a meal to celebrate.",
+        exampleTh:"วันนี้เป็นวันเกิดพ่อ เราจะออกไปทานอาหารกันเพื่อฉลอง" },
+      { en:"climate", pos:"n.", phonetic:"ไคล-เมท", meanings:["ภูมิอากาศ","สภาพอากาศประจำถิ่น","ภูมิอากาศของพื้นที่"],
+        example:"Los Angeles' warm dry climate.",
+        exampleTh:"ภูมิอากาศของลอสแอนเจลิสอบอุ่นและแห้ง" },
+      { en:"cruise", pos:"n.", phonetic:"ครูซ", meanings:["การล่องเรือ","ทริปล่องเรือสำราญ","การเดินทางทางเรือ"],
+        example:"Last year cruise sales rose by 20 percent in Britain to 100,000 passengers.",
+        exampleTh:"ปีที่แล้วยอดขายทริปล่องเรือในอังกฤษเพิ่มขึ้น 20% เป็น 100,000 คน" },
+      { en:"danger", pos:"n.", phonetic:"เดน-เจอร์", meanings:["ภัย, อันตราย","ความเสี่ยง","สถานการณ์อันตราย"],
+        example:"Danger! No boats beyond this point.",
+        exampleTh:"อันตราย! ห้ามเรือแล่นเลยจุดนี้" },
+      { en:"dangerous", pos:"adj.", phonetic:"เดน-เจอ-เริส", meanings:["ซึ่งอันตราย","เสี่ยงอันตราย","ไม่ปลอดภัย"],
+        example:"It was a highly dangerous situation.",
+        exampleTh:"เป็นสถานการณ์ที่อันตรายอย่างยิ่ง" },
+      { en:"destination", pos:"n.", phonetic:"เดส-ทิ-เน-ชั่น", meanings:["จุดหมายปลายทาง","จุดหมาย","ปลายทางการเดินทาง"],
+        example:"The Greek islands are a favourite destination for people who enjoy the sun and the sea.",
+        exampleTh:"หมู่เกาะกรีกเป็นจุดหมายปลายทางยอดนิยมของผู้ที่ชื่นชอบแสงแดดและทะเล" },
+      { en:"departure", pos:"n.", phonetic:"ดิ-พาร์-เจอร์", meanings:["การออกเดินทาง, ขาออก","เวลาออกเดินทาง","การเดินทางออก"],
+        example:"There was a delay in the departure of our plane.",
+        exampleTh:"เที่ยวบินของเราออกเดินทางล่าช้า" },
+      { en:"itinerary", pos:"n.", phonetic:"ไอ-ทิน-เนอ-แร-รี", meanings:["กำหนดการเดินทาง","แผนการเดินทาง","ตารางทริป"],
+        example:"Again she went over the first few days of their itinerary in her mind.",
+        exampleTh:"เธอทบทวนกำหนดการเดินทางช่วงสองสามวันแรกในใจอีกครั้ง" },
+      { en:"facility", pos:"n.", phonetic:"ฟะ-ซิล-ลิ-ที", meanings:["สิ่งอำนวยความสะดวก","ความสามารถพิเศษ","ความคล่องแคล่ว"],
+        example:"She has an amazing facility for languages.",
+        exampleTh:"เธอมีความสามารถพิเศษด้านภาษาที่น่าทึ่ง" },
+      { en:"fare", pos:"n.", phonetic:"แฟร์", meanings:["ค่าเดินทาง / อาหาร","ค่าโดยสาร","ค่าตั๋วเดินทาง"],
+        example:"I had to walk home because I didn't have enough money for the fare.",
+        exampleTh:"ผมต้องเดินกลับบ้านเพราะไม่มีเงินพอจ่ายค่าโดยสาร" },
+      { en:"harbor", pos:"n.", phonetic:"ฮาร์-เบอร์", meanings:["ท่าเรือ","อ่าวจอดเรือ","ท่าจอดเรือ"],
+        example:"About 1,000 yachts had been in the harbour for days to get the best view.",
+        exampleTh:"เรือยอชต์ราว 1,000 ลำจอดอยู่ที่ท่าเรือมาหลายวันเพื่อรอชมวิวที่ดีที่สุด" },
+      { en:"passenger seat", pos:"n.", phonetic:"แพส-เซิน-เจอร์ ซีท", meanings:["ที่นั่งผู้โดยสาร","เบาะข้างคนขับ","ที่นั่งด้านหน้าฝั่งผู้โดยสาร"],
+        example:"A couch behind the passenger seat easily folds out to a bed, albeit a short one.",
+        exampleTh:"เบาะหลังที่นั่งผู้โดยสารสามารถกางออกเป็นเตียงได้ง่าย แม้จะเป็นเตียงสั้นๆ ก็ตาม" },
+      { en:"reservation", pos:"n.", phonetic:"เรส-เซอร์-เว-ชั่น", meanings:["การจอง","การสำรองที่นั่ง","การจองล่วงหน้า"],
+        example:"Customers are advised to make seat reservations well in advance.",
+        exampleTh:"แนะนำให้ลูกค้าจองที่นั่งล่วงหน้าเป็นอย่างดี" },
+      { en:"timetable", pos:"n.", phonetic:"ไทม์-เท-เบิล", meanings:["ตารางเวลา","ตารางกำหนดการ","ตารางเดินรถ"],
+        example:"The timetable said there was another train at 6.15.",
+        exampleTh:"ตารางเวลาระบุว่ามีรถไฟอีกขบวนเวลา 6.15 น." },
+      { en:"excursion", pos:"n.", phonetic:"เอ็กซ์-เคอร์-ชั่น", meanings:["การเที่ยว","ทัวร์ระยะสั้น","การไปเที่ยวนอกสถานที่"],
+        example:"The resort also offers daily excursions to nearby towns.",
+        exampleTh:"รีสอร์ตยังมีทัวร์รายวันไปยังเมืองใกล้เคียงให้บริการด้วย" },
+      { en:"exhibit", pos:"v.", phonetic:"เอ็ก-ซิบ-บิท", meanings:["จัดแสดง","แสดงผลงาน","นำมาโชว์"],
+        example:"The gallery will exhibit some of Monet's paintings.",
+        exampleTh:"แกลเลอรีจะจัดแสดงภาพวาดบางส่วนของโมเนต์" },
+      { en:"field", pos:"n.", phonetic:"ฟีลด์", meanings:["ทุ่งนา, สนาม","ทุ่งกว้าง","พื้นที่โล่ง"],
+        example:"We passed cows grazing in the fields.",
+        exampleTh:"เราขับผ่านฝูงวัวที่กำลังกินหญ้าอยู่ในทุ่งนา" },
+      { en:"luxury", pos:"n.", phonetic:"ลัก-ชู-รี", meanings:["หรูหรา","ความหรูหรา","สิ่งฟุ่มเฟือย"],
+        example:"He was leading a life of luxury in France.",
+        exampleTh:"เขาใช้ชีวิตอย่างหรูหราอยู่ในฝรั่งเศส" },
+      { en:"monument", pos:"n.", phonetic:"มอน-นิว-เมินท์", meanings:["อนุสาวรีย์","อนุสรณ์สถาน","สิ่งก่อสร้างเพื่อรำลึก"],
+        example:"At daybreak or dusk, the pyramids most resemble the limestone monuments seen by the old explorers.",
+        exampleTh:"ในยามเช้าตรู่หรือพลบค่ำ พีระมิดจะดูคล้ายอนุสาวรีย์หินปูนที่นักสำรวจสมัยก่อนเคยเห็นมากที่สุด" },
+      { en:"napkin", pos:"n.", phonetic:"แนพ-คิน", meanings:["ผ้าเช็ดปาก","กระดาษเช็ดปาก","ผ้าเช็ดปากบนโต๊ะอาหาร"],
+        example:"Her napkin was of pure silk with a neatly monogrammed corner.",
+        exampleTh:"ผ้าเช็ดปากของเธอทำจากผ้าไหมแท้ มีตัวอักษรปักไว้อย่างประณีตที่มุมผ้า" },
+      { en:"neighborhood", pos:"n.", phonetic:"เนย์-เบอร์-ฮุด", meanings:["บริเวณใกล้เคียง, ย่าน","ย่านที่อยู่อาศัย","ละแวกบ้าน"],
+        example:"The hotel is situated in a peaceful residential neighbourhood.",
+        exampleTh:"โรงแรมตั้งอยู่ในย่านที่พักอาศัยที่เงียบสงบ" },
+      { en:"passenger", pos:"n.", phonetic:"แพส-เซิน-เจอร์", meanings:["ผู้โดยสาร","คนเดินทาง","ผู้ใช้บริการขนส่ง"],
+        example:"The airport was jammed with thousands of passengers from delayed or cancelled flights.",
+        exampleTh:"สนามบินแออัดไปด้วยผู้โดยสารหลายพันคนจากเที่ยวบินที่ล่าช้าหรือถูกยกเลิก" },
+      { en:"popularity", pos:"n.", phonetic:"พอพ-พิว-แล-ริ-ที", meanings:["ความนิยม","ความเป็นที่ชื่นชอบ","กระแสความนิยม"],
+        example:"Country music is growing in popularity.",
+        exampleTh:"เพลงคันทรีกำลังได้รับความนิยมมากขึ้น" },
+      { en:"popular", pos:"adj.", phonetic:"พอพ-พิว-ล่าร์", meanings:["เป็นที่นิยม","ได้รับความนิยม","เป็นที่ชื่นชอบ"],
+        example:"Coffee is probably the most popular drink in the world.",
+        exampleTh:"กาแฟน่าจะเป็นเครื่องดื่มที่ได้รับความนิยมมากที่สุดในโลก" },
+      { en:"scenery", pos:"n.", phonetic:"ซี-เนอ-รี", meanings:["ทัศนียภาพ","ทิวทัศน์","ภูมิทัศน์ที่สวยงาม"],
+        example:"The best part of the trip was the fantastic scenery.",
+        exampleTh:"ส่วนที่ดีที่สุดของทริปคือทัศนียภาพที่งดงามน่าทึ่ง" }
+    ]
+  },
+  health: {
+    name: "สุขภาพ / ร่างกาย",
+    words: [
+      { en:"elderly", pos:"adj.", phonetic:"เอล-เดอร์-ลี", meanings:["สูงอายุ","วัยชรา","ผู้สูงวัย"],
+        example:"A group of elderly ladies sat drinking coffee in the cafeteria.",
+        exampleTh:"กลุ่มผู้หญิงสูงอายุนั่งดื่มกาแฟกันอยู่ในโรงอาหาร" },
+      { en:"emergency", pos:"n.", phonetic:"อิ-เมอร์-เจิน-ซี", meanings:["กรณีฉุกเฉิน","เหตุฉุกเฉิน","สถานการณ์คับขัน"],
+        example:"In an emergency, dial 119 for police, the fire department or an ambulance.",
+        exampleTh:"ในกรณีฉุกเฉิน ให้โทร 119 เพื่อติดต่อตำรวจ ดับเพลิง หรือรถพยาบาล" },
+      { en:"intern", pos:"n.", phonetic:"อิน-เทิร์น", meanings:["แพทย์ฝึกหัด","นักศึกษาแพทย์ฝึกงาน","ผู้ฝึกงานทางการแพทย์"],
+        example:"She refused to be treated by an intern and demanded to see a qualified doctor.",
+        exampleTh:"เธอปฏิเสธที่จะให้แพทย์ฝึกหัดรักษา และขอพบแพทย์ที่มีคุณสมบัติครบถ้วนแทน" },
+      { en:"internal", pos:"adj.", phonetic:"อิน-เทอร์-เนิล", meanings:["ภายใน","ที่อยู่ข้างใน","เกี่ยวกับอวัยวะภายใน"],
+        example:"The doctor said they found some signs of internal bleeding.",
+        exampleTh:"แพทย์บอกว่าพบสัญญาณของการตกเลือดภายใน" },
+      { en:"medical certificate", pos:"n.", phonetic:"เมด-ดิ-เคิล เซอร์-ทิฟ-ฟิ-เคท", meanings:["ใบรับรองแพทย์","เอกสารรับรองสุขภาพ","ใบรับรองการตรวจร่างกาย"],
+        example:"If you're sick you have to get a medical certificate.",
+        exampleTh:"ถ้าคุณป่วย คุณต้องขอใบรับรองแพทย์" },
+      { en:"medical", pos:"adj.", phonetic:"เมด-ดิ-เคิล", meanings:["ทางการแพทย์","เกี่ยวกับการรักษาพยาบาล","ด้านการแพทย์"],
+        example:"The partnership plans to invest mainly in West Coast media, medical products, biotechnology and information-technology companies.",
+        exampleTh:"พันธมิตรทางธุรกิจนี้วางแผนลงทุนหลักๆ ในบริษัทสื่อ ผลิตภัณฑ์การแพทย์ เทคโนโลยีชีวภาพ และไอทีฝั่งชายฝั่งตะวันตก" },
+      { en:"medicine", pos:"n.", phonetic:"เมด-ดิ-ซิน", meanings:["ยา","ยารักษาโรค","เวชภัณฑ์"],
+        example:"Have you been taking your medicine?",
+        exampleTh:"คุณได้กินยาอยู่หรือเปล่า" },
+      { en:"prevention", pos:"n.", phonetic:"พรี-เวน-ชั่น", meanings:["การป้องกัน","การป้องกันล่วงหน้า","มาตรการป้องกัน"],
+        example:"Educating new drivers is important for the prevention of accidents.",
+        exampleTh:"การให้ความรู้แก่ผู้ขับขี่มือใหม่มีความสำคัญต่อการป้องกันอุบัติเหตุ" },
+      { en:"youth", pos:"n.", phonetic:"ยูธ", meanings:["วัยหนุ่มสาว","วัยเยาว์","ช่วงวัยรุ่น"],
+        example:"Many of these people had used drugs in their youth.",
+        exampleTh:"หลายคนในกลุ่มนี้เคยใช้ยาเสพติดตอนที่ยังเป็นวัยหนุ่มสาว" }
+    ]
+  },
+  law: {
+    name: "กฎหมาย",
+    words: [
+      { en:"appeal", pos:"v.", phonetic:"อะ-พีล", meanings:["อุทธรณ์, ร้องขอ","ยื่นอุทธรณ์","ร้องขอทบทวน"],
+        example:"The police have issued a new appeal for information.",
+        exampleTh:"ตำรวจได้ออกประกาศร้องขอข้อมูลใหม่อีกครั้ง" },
+      { en:"claim", pos:"v.", phonetic:"เคลม", meanings:["เรียกร้อง","อ้างสิทธิ","ขอรับค่าชดเชย"],
+        example:"If you're still not satisfied, you may be able to claim compensation.",
+        exampleTh:"หากคุณยังไม่พอใจ คุณอาจสามารถเรียกร้องค่าชดเชยได้" },
+      { en:"claimant", pos:"n.", phonetic:"เคลม-เมินท์", meanings:["โจทก์, ผู้เรียกร้องสิทธิ","ผู้ยื่นคำร้อง","ผู้เรียกร้องค่าเสียหาย"],
+        example:"The company will settle the lawsuit and provide compensation for claimants.",
+        exampleTh:"บริษัทจะยอมความคดีและจ่ายค่าชดเชยให้แก่ผู้เรียกร้องสิทธิ" },
+      { en:"compromise", pos:"v.", phonetic:"คอม-โพร-ไมซ์", meanings:["ประนีประนอม","ยอมความ","หาทางออกร่วมกัน"],
+        example:"They compromised by alternating days on which each chose the activity.",
+        exampleTh:"พวกเขาประนีประนอมกันโดยสลับวันเลือกกิจกรรมของแต่ละฝ่าย" },
+      { en:"conduct", pos:"n.", phonetic:"คอน-ดัคท์", meanings:["ความประพฤติ","พฤติกรรม","การกระทำ"],
+        example:"The Senator's conduct is being investigated by the Ethics Committee.",
+        exampleTh:"ความประพฤติของท่านวุฒิสมาชิกกำลังถูกตรวจสอบโดยคณะกรรมการจริยธรรม" },
+      { en:"coverage", pos:"n.", phonetic:"คัฟ-เวอร์-เอจ", meanings:["ขอบเขตคุ้มครองในการประกันภัย","ความคุ้มครอง","ขอบเขตการรายงาน"],
+        example:"Make sure the policy gives adequate coverage against burglary.",
+        exampleTh:"ตรวจสอบให้แน่ใจว่ากรมธรรม์ให้ความคุ้มครองที่เพียงพอต่อกรณีถูกโจรกรรม" },
+      { en:"damage", pos:"n.", phonetic:"แดม-เมจ", meanings:["ความเสียหาย, การทำร้าย","ผลกระทบที่เสียหาย","ความบอบช้ำ"],
+        example:"The damage to his reputation was considerable.",
+        exampleTh:"ความเสียหายต่อชื่อเสียงของเขานั้นรุนแรงมาก" },
+      { en:"decision", pos:"n.", phonetic:"ดิ-ซิ-ชั่น", meanings:["การตัดสิน, คำพิพากษา","คำวินิจฉัย","ผลการตัดสินใจ"],
+        example:"The judges' decision is final.",
+        exampleTh:"คำตัดสินของผู้พิพากษาถือเป็นที่สิ้นสุด" },
+      { en:"dispute", pos:"n.", phonetic:"ดิส-พิวท์", meanings:["ข้อพิพาท, ความขัดแย้ง","การโต้แย้ง","กรณีพิพาททางกฎหมาย"],
+        example:"The firm is involved in a legal dispute with a rival company.",
+        exampleTh:"บริษัทกำลังพัวพันกับข้อพิพาททางกฎหมายกับบริษัทคู่แข่ง" },
+      { en:"evidence", pos:"n.", phonetic:"เอฟ-วิ-เดินซ์", meanings:["หลักฐาน","พยานหลักฐาน","สิ่งที่ใช้พิสูจน์ข้อเท็จจริง"],
+        example:"Murrow's evidence was enough to convict Hayes of murder.",
+        exampleTh:"หลักฐานของเมอร์โรว์เพียงพอที่จะตัดสินให้เฮย์สมีความผิดฐานฆาตกรรม" },
+      { en:"force", pos:"n.", phonetic:"ฟอร์ส", meanings:["กำลัง","อำนาจบังคับ","แรงบังคับ"],
+        example:"The police used force to overpower the demonstrators.",
+        exampleTh:"ตำรวจใช้กำลังเข้าควบคุมผู้ชุมนุม" },
+      { en:"fuel", pos:"n.", phonetic:"ฟิว-เอิล", meanings:["เชื้อเพลิง","น้ำมันเชื้อเพลิง","พลังงานเผาไหม้"],
+        example:"The fuel tank holds 14 gallons.",
+        exampleTh:"ถังน้ำมันจุได้ 14 แกลลอน" },
+      { en:"investigate", pos:"v.", phonetic:"อิน-เวส-ทิ-เกท", meanings:["สืบสวน","ตรวจสอบข้อเท็จจริง","สอบสวนหาความจริง"],
+        example:"We sent our reporter, John, to investigate.",
+        exampleTh:"เราส่งจอห์น ผู้สื่อข่าวของเราไปสืบสวนเรื่องนี้" },
+      { en:"investigation", pos:"n.", phonetic:"อิน-เวส-ทิ-เก-ชั่น", meanings:["การตรวจสอบหาความจริง","การสอบสวน","กระบวนการสืบสวน"],
+        example:"The investigation continued for nearly two years.",
+        exampleTh:"การสอบสวนดำเนินต่อไปเกือบสองปี" },
+      { en:"judge", pos:"n.", phonetic:"จัดจ์", meanings:["ผู้พิพากษา","ตุลาการ","ผู้ตัดสินคดี"],
+        example:"The judge advised the governor that the law violated the First Amendment rights of teachers.",
+        exampleTh:"ผู้พิพากษาแนะนำผู้ว่าการรัฐว่ากฎหมายนี้ละเมิดสิทธิของครูตามบทแก้ไขที่หนึ่ง" },
+      { en:"justice", pos:"n.", phonetic:"จัส-ทิส", meanings:["ความยุติธรรม","ความเที่ยงธรรม","หลักนิติธรรม"],
+        example:"His people came to him demanding justice.",
+        exampleTh:"ประชาชนของเขาเข้ามาเรียกร้องขอความยุติธรรม" },
+      { en:"justification", pos:"n.", phonetic:"จัส-ทิ-ฟิ-เค-ชั่น", meanings:["การให้เหตุผล","เหตุผลสนับสนุน","ข้ออ้างที่สมเหตุสมผล"],
+        example:"There is no justification for holding her in jail.",
+        exampleTh:"ไม่มีเหตุผลใดที่จะควบคุมตัวเธอไว้ในเรือนจำ" },
+      { en:"misrepresent", pos:"v.", phonetic:"มิส-เรพ-พริ-เซนท์", meanings:["บิดเบือนความจริง","แถลงข้อมูลเท็จ","ให้ข้อมูลที่คลาดเคลื่อน"],
+        example:"He was found guilty of misrepresenting the true position of his accounts.",
+        exampleTh:"เขาถูกตัดสินว่ามีความผิดฐานบิดเบือนสถานะที่แท้จริงของบัญชี" },
+      { en:"oblige", pos:"v.", phonetic:"โอ-ไบลจ์", meanings:["บังคับ","จำเป็นต้องทำ","ผูกมัดให้ทำ"],
+        example:"Circumstances had obliged him to sell the business.",
+        exampleTh:"สถานการณ์บังคับให้เขาต้องขายกิจการ" },
+      { en:"patent", pos:"n.", phonetic:"เพ-เทินท์", meanings:["สิทธิบัตร","การจดสิทธิบัตร","สิทธิคุ้มครองสิ่งประดิษฐ์"],
+        example:"He applied for a patent for a new method of removing paint.",
+        exampleTh:"เขายื่นขอสิทธิบัตรสำหรับวิธีการลอกสีแบบใหม่" },
+      { en:"pollute", pos:"v.", phonetic:"โพล-ลูท", meanings:["ก่อให้เกิดมลพิษ","ทำให้ปนเปื้อน","ทำให้สิ่งแวดล้อมเสื่อมโทรม"],
+        example:"The factory pollutes the air and water.",
+        exampleTh:"โรงงานแห่งนี้ก่อให้เกิดมลพิษทั้งทางอากาศและทางน้ำ" }
+    ]
+  },
+  business: {
+    name: "ที่ทำงาน / ธุรกิจ",
+    words: [
+      { en:"advertisement", pos:"n.", phonetic:"แอด-เวอร์-ไทซ์-เมินท์", meanings:["การโฆษณา","โฆษณา","สื่อโฆษณา"],
+        example:"The organizers of the concert had taken out a full page advertisement in 'The New York Times'.",
+        exampleTh:"ผู้จัดคอนเสิร์ตได้ลงโฆษณาเต็มหน้าในหนังสือพิมพ์ 'เดอะนิวยอร์กไทมส์'" },
+      { en:"advertise", pos:"v.", phonetic:"แอด-เวอร์-ไทซ์", meanings:["ลงโฆษณา","โฆษณา","ประชาสัมพันธ์"],
+        example:"Many companies will only advertise in the Sunday paper.",
+        exampleTh:"หลายบริษัทเลือกลงโฆษณาเฉพาะในหนังสือพิมพ์ฉบับวันอาทิตย์เท่านั้น" },
+      { en:"advantageous", pos:"adj.", phonetic:"แอด-เวิน-เท-เจิส", meanings:["มีประโยชน์, ให้คุณ","ได้เปรียบ","เป็นผลดี"],
+        example:"Many bus companies provide advantageous fare tickets especially for tourists.",
+        exampleTh:"บริษัทรถบัสหลายแห่งมีตั๋วราคาพิเศษที่คุ้มค่าสำหรับนักท่องเที่ยวโดยเฉพาะ" },
+      { en:"admittance", pos:"n.", phonetic:"แอด-มิท-เทินซ์", meanings:["การอนุญาตให้เข้า","การรับเข้า","สิทธิ์ในการเข้า"],
+        example:"He was refused admittance into the country.",
+        exampleTh:"เขาถูกปฏิเสธไม่ให้เข้าประเทศ" },
+      { en:"ability", pos:"n.", phonetic:"อะ-บิล-ลิ-ที", meanings:["ความสามารถ","ทักษะ","ศักยภาพ"],
+        example:"No one doubts his ability to get work done quickly.",
+        exampleTh:"ไม่มีใครสงสัยในความสามารถของเขาที่จะทำงานให้เสร็จอย่างรวดเร็ว" },
+      { en:"abroad", pos:"adv.", phonetic:"อะ-บรอด", meanings:["ในต่างประเทศ","นอกประเทศ","ต่างแดน"],
+        example:"A lot of goods are imported from abroad.",
+        exampleTh:"สินค้าจำนวนมากถูกนำเข้ามาจากต่างประเทศ" },
+      { en:"aim", pos:"v.", phonetic:"เอม", meanings:["มุ่งหวัง","ตั้งเป้าหมาย","มุ่งหมาย"],
+        example:"We aim to finish by Friday.",
+        exampleTh:"เรามุ่งหวังจะทำเสร็จภายในวันศุกร์" },
+      { en:"agency", pos:"n.", phonetic:"เอ-เจิน-ซี", meanings:["บริษัทตัวแทน","เอเจนซี่","หน่วยงานตัวแทน"],
+        example:"She works for an advertising agency.",
+        exampleTh:"เธอทำงานให้กับเอเจนซี่โฆษณาแห่งหนึ่ง" },
+      { en:"agenda", pos:"n.", phonetic:"อะ-เจน-ด้า", meanings:["ระเบียบวาระการประชุม","กำหนดการประชุม","หัวข้อการประชุม"],
+        example:"A copy of the agenda is circulated to delegates a month before the conference.",
+        exampleTh:"สำเนาระเบียบวาระการประชุมจะถูกแจกจ่ายให้ผู้เข้าร่วมล่วงหน้าหนึ่งเดือน" },
+      { en:"agreement", pos:"n.", phonetic:"อะ-กรี-เมินท์", meanings:["ข้อตกลง","สัญญา","การตกลงกัน"],
+        example:"I am hopeful that we can come to an agreement.",
+        exampleTh:"ผมหวังว่าเราจะสามารถบรรลุข้อตกลงกันได้" },
+      { en:"agree", pos:"v.", phonetic:"อะ-กรี", meanings:["ตกลง","เห็นด้วย","ยินยอม"],
+        example:"I agree with her analysis of the situation.",
+        exampleTh:"ผมเห็นด้วยกับการวิเคราะห์สถานการณ์ของเธอ" },
+      { en:"analyze", pos:"v.", phonetic:"แอน-นะ-ไลซ์", meanings:["วิเคราะห์","แยกแยะ","ตรวจสอบอย่างละเอียด"],
+        example:"The first step is to define and analyse the problem.",
+        exampleTh:"ขั้นตอนแรกคือการนิยามและวิเคราะห์ปัญหา" },
+      { en:"announcement", pos:"n.", phonetic:"อะ-นาวน์ซ์-เมินท์", meanings:["การประกาศ","ประกาศ","แถลงการณ์"],
+        example:"The announcement of further job losses comes at a bad time.",
+        exampleTh:"การประกาศเลิกจ้างเพิ่มเติมเกิดขึ้นในช่วงเวลาที่ไม่ดีนัก" },
+      { en:"annual", pos:"adj.", phonetic:"แอน-นวล", meanings:["ประจำปี","รายปี","ทุกปี"],
+        example:"She organized this year's annual Christmas dinner dance.",
+        exampleTh:"เธอเป็นผู้จัดงานเลี้ยงเต้นรำคริสต์มาสประจำปีของปีนี้" },
+      { en:"alternative", pos:"n.", phonetic:"ออล-เทอร์-นะ-ทิฟ", meanings:["ทางเลือก","ตัวเลือกอื่น","วิธีการอื่น"],
+        example:"His idea seemed to offer a possible alternative.",
+        exampleTh:"ความคิดของเขาดูเหมือนจะเป็นทางเลือกที่เป็นไปได้" },
+      { en:"allow", pos:"v.", phonetic:"อะ-ลาว", meanings:["อนุญาต","ยินยอมให้","เปิดโอกาสให้"],
+        example:"The law allowed companies to dismiss workers without any reason.",
+        exampleTh:"กฎหมายอนุญาตให้บริษัทเลิกจ้างพนักงานได้โดยไม่ต้องมีเหตุผล" },
+      { en:"ambitious", pos:"adj.", phonetic:"แอม-บิช-เชิส", meanings:["ทะเยอทะยาน","มุ่งมั่น","มีความทะเยอทะยานสูง"],
+        example:"I am very ambitious. Nothing means more to me than winning.",
+        exampleTh:"ผมเป็นคนทะเยอทะยานมาก ไม่มีอะไรสำคัญกับผมมากไปกว่าการชนะ" },
+      { en:"assess", pos:"v.", phonetic:"อะ-เซส", meanings:["ประเมินผล","ประเมินค่า","วิเคราะห์ประเมิน"],
+        example:"We are trying to assess how well the system works.",
+        exampleTh:"เรากำลังพยายามประเมินว่าระบบนี้ทำงานได้ดีเพียงใด" },
+      { en:"assistant", pos:"n.", phonetic:"อะ-ซิส-เทินท์", meanings:["ผู้ช่วย","ผู้ช่วยงาน","ลูกมือ"],
+        example:"My assistant will now demonstrate the machine in action.",
+        exampleTh:"ผู้ช่วยของผมจะสาธิตการทำงานของเครื่องจักรให้ดูตอนนี้" },
+      { en:"association", pos:"n.", phonetic:"อะ-โซ-ซิ-เอ-ชั่น", meanings:["องค์กร, สมาคม","ความสัมพันธ์","การรวมกลุ่ม"],
+        example:"It was to be a free association of equal partners.",
+        exampleTh:"มันควรจะเป็นการรวมกลุ่มโดยเสรีของหุ้นส่วนที่เท่าเทียมกัน" },
+      { en:"assign", pos:"v.", phonetic:"อะ-ไซน์", meanings:["มอบหมาย","แต่งตั้งให้ทำ","จัดสรรงานให้"],
+        example:"They've assigned their best man to the job.",
+        exampleTh:"พวกเขามอบหมายให้คนเก่งที่สุดรับผิดชอบงานนี้" },
+      { en:"achievement", pos:"n.", phonetic:"อะ-ชีฟ-เมินท์", meanings:["ความสำเร็จ","ผลสำเร็จ","ผลงานที่ทำสำเร็จ"],
+        example:"This conference in itself constitutes a solid achievement.",
+        exampleTh:"การประชุมครั้งนี้ถือเป็นความสำเร็จที่มั่นคงในตัวมันเอง" },
+      { en:"apology", pos:"n.", phonetic:"อะ-พอล-โล-จี", meanings:["คำขอโทษ","คำขออภัย","การกล่าวขอโทษ"],
+        example:"She finally received an apology from the company.",
+        exampleTh:"ในที่สุดเธอก็ได้รับคำขอโทษจากบริษัท" },
+      { en:"applicant", pos:"n.", phonetic:"แอป-พลิ-เคินท์", meanings:["ผู้สมัคร","ผู้ยื่นใบสมัคร","ผู้สมัครงาน"],
+        example:"There were over 500 applicants for the job.",
+        exampleTh:"มีผู้สมัครงานตำแหน่งนี้มากกว่า 500 คน" },
+      { en:"application", pos:"n.", phonetic:"แอพ-พลิ-เค-ชั่น", meanings:["ใบสมัคร","การสมัคร","การนำไปใช้"],
+        example:"You need to complete the online application form.",
+        exampleTh:"คุณต้องกรอกแบบฟอร์มใบสมัครออนไลน์ให้ครบถ้วน" },
+      { en:"apprentice", pos:"n.", phonetic:"อะ-เพรน-ทิส", meanings:["ผู้ฝึกงาน","ลูกมือฝึกงาน","ผู้ฝึกวิชาชีพ"],
+        example:"I was an apprentice in an upholstery shop when I was a teenager.",
+        exampleTh:"ตอนเป็นวัยรุ่น ผมเคยเป็นผู้ฝึกงานอยู่ในร้านหุ้มเบาะ" },
+      { en:"approximate", pos:"adj.", phonetic:"อะ-พรอก-ซิ-เมท", meanings:["ราวๆ, ประมาณ","โดยประมาณ","ไม่แม่นยำนัก"],
+        example:"Construction was completed at an approximate cost of $4.1 million.",
+        exampleTh:"การก่อสร้างแล้วเสร็จด้วยต้นทุนประมาณ 4.1 ล้านดอลลาร์" },
+      { en:"approve", pos:"v.", phonetic:"อะ-พรูฟ", meanings:["อนุมัติ","เห็นชอบ","ยอมรับ"],
+        example:"She didn't quite approve of the way he was running things.",
+        exampleTh:"เธอไม่ค่อยเห็นด้วยกับวิธีที่เขาบริหารจัดการเรื่องต่างๆ" },
+      { en:"appropriate", pos:"adj.", phonetic:"อะ-โพร-พรี-เอท", meanings:["เหมาะสม","สมควร","ถูกต้องเหมาะสม"],
+        example:"Skills can be enhanced by the appropriate use of technology in certain circumstances.",
+        exampleTh:"ทักษะสามารถพัฒนาได้ด้วยการใช้เทคโนโลยีอย่างเหมาะสมในบางสถานการณ์" },
+      { en:"appoint", pos:"v.", phonetic:"อะ-พอยท์", meanings:["แต่งตั้ง","มอบหมายตำแหน่ง","ตั้งให้ดำรงตำแหน่ง"],
+        example:"She's been appointed British ambassador to the UN.",
+        exampleTh:"เธอได้รับการแต่งตั้งเป็นเอกอัครราชทูตอังกฤษประจำสหประชาชาติ" },
+      { en:"appointment", pos:"n.", phonetic:"อะ-พอยท์-เมินท์", meanings:["การนัดหมาย","นัดหมาย","การแต่งตั้ง"],
+        example:"Tom has been given an appointment at the local hospital.",
+        exampleTh:"ทอมได้รับนัดหมายที่โรงพยาบาลในพื้นที่" },
+      { en:"attach", pos:"v.", phonetic:"อะ-แทช", meanings:["แนบ","ติดแนบ","ผูกติด"],
+        example:"I attach a copy of the spreadsheet.",
+        exampleTh:"ผมแนบสำเนาสเปรดชีตมาด้วย" },
+      { en:"attend", pos:"v.", phonetic:"อะ-เทนด์", meanings:["เข้าร่วม","ไปร่วมงาน","เข้าประชุม"],
+        example:"He was invited to attend a seminar in Paris.",
+        exampleTh:"เขาได้รับเชิญให้เข้าร่วมสัมมนาที่กรุงปารีส" },
+      { en:"affordable", pos:"adj.", phonetic:"อะ-ฟอร์-ดะ-เบิล", meanings:["ราคาไม่แพง","จ่ายไหว","ราคาสมเหตุสมผล"],
+        example:"This model is relatively affordable at just $85.",
+        exampleTh:"รุ่นนี้ราคาไม่แพง เพียง 85 ดอลลาร์เท่านั้น" },
+      { en:"afford", pos:"v.", phonetic:"อะ-ฟอร์ด", meanings:["จ่ายไหว","มีกำลังจ่าย","สามารถซื้อได้"],
+        example:"She can well afford to pay for herself.",
+        exampleTh:"เธอมีกำลังจ่ายค่าใช้จ่ายของตัวเองได้สบายๆ" },
+      { en:"arrange", pos:"v.", phonetic:"อะ-เรนจ์", meanings:["เตรียมการ, จัดเตรียม","จัดวาง","นัดหมายจัดการ"],
+        example:"The president arranged for a meeting in his office.",
+        exampleTh:"ท่านประธานจัดเตรียมการประชุมไว้ที่ห้องทำงานของเขา" },
+      { en:"authority", pos:"n.", phonetic:"ออ-ธอ-ริ-ที", meanings:["อำนาจ","สิทธิอำนาจ","หน่วยงานราชการ"],
+        example:"I'm the one with the authority here.",
+        exampleTh:"ผมคือคนที่มีอำนาจตัดสินใจที่นี่" },
+      { en:"authorize", pos:"v.", phonetic:"ออ-ธอ-ไรซ์", meanings:["มอบอำนาจ","อนุญาตอย่างเป็นทางการ","ให้สิทธิ์"],
+        example:"I have authorized him to act for me while I am away.",
+        exampleTh:"ผมมอบอำนาจให้เขาทำหน้าที่แทนผมในช่วงที่ผมไม่อยู่" },
+      { en:"awareness", pos:"n.", phonetic:"อะ-แวร์-เนส", meanings:["ความตระหนัก","การรับรู้","ความตื่นตัว"],
+        example:"Politicians now have much greater awareness of these problems.",
+        exampleTh:"นักการเมืองในปัจจุบันตระหนักถึงปัญหาเหล่านี้มากขึ้นกว่าเดิมมาก" },
+      { en:"bargain", pos:"v.", phonetic:"บาร์-เกิน", meanings:["ต่อรอง","ต่อรองราคา","เจรจาต่อรอง"],
+        example:"He bargained hard and was stubborn.",
+        exampleTh:"เขาต่อรองอย่างหนักและดื้อรั้นมาก" },
+      { en:"bilingual", pos:"adj.", phonetic:"ไบ-ลิง-กวล", meanings:["ซึ่งพูดได้สองภาษา","สองภาษา","ใช้สองภาษาได้"],
+        example:"She is bilingual in English.",
+        exampleTh:"เธอพูดได้สองภาษารวมถึงภาษาอังกฤษ" },
+      { en:"bid", pos:"v.", phonetic:"บิด", meanings:["ประมูล, ให้ราคา","เสนอราคา","แข่งประมูล"],
+        example:"Two dealers bid against each other for the antique table.",
+        exampleTh:"พ่อค้าสองคนแข่งกันประมูลโต๊ะโบราณตัวนั้น" },
+      { en:"board", pos:"n.", phonetic:"บอร์ด", meanings:["คณะกรรมการ","คณะผู้บริหาร","กระดาน"],
+        example:"The board is unhappy about falling sales.",
+        exampleTh:"คณะกรรมการไม่พอใจกับยอดขายที่ลดลง" },
+      { en:"borrow", pos:"v.", phonetic:"บอร์-โรว์", meanings:["ยืม","กู้ยืม","ขอยืม"],
+        example:"Members can borrow up to ten books from the library at any one time.",
+        exampleTh:"สมาชิกสามารถยืมหนังสือจากห้องสมุดได้สูงสุด 10 เล่มต่อครั้ง" },
+      { en:"boost", pos:"n.", phonetic:"บูสท์", meanings:["การส่งเสริม","แรงกระตุ้น","การเพิ่มพลัง"],
+        example:"The tax cuts will give a much needed boost to the economy.",
+        exampleTh:"การลดภาษีจะช่วยกระตุ้นเศรษฐกิจที่ต้องการแรงส่งเสริมอย่างมาก" },
+      { en:"budget", pos:"n.", phonetic:"บัด-เจ็ต", meanings:["งบประมาณ","แผนการใช้เงิน","วงเงินที่กำหนด"],
+        example:"All her projects are on time and on budget.",
+        exampleTh:"โครงการทั้งหมดของเธอเสร็จตรงเวลาและอยู่ในงบประมาณ" },
+      { en:"branch", pos:"n.", phonetic:"แบรนช์", meanings:["สาขา","กิ่งก้าน","แผนกย่อย"],
+        example:"The store is opening more local branches.",
+        exampleTh:"ร้านกำลังเปิดสาขาย่อยเพิ่มขึ้นในพื้นที่" },
+      { en:"briefing", pos:"n.", phonetic:"บรี-ฟิ่ง", meanings:["การบรรยายสรุป","การชี้แจง","การประชุมสรุปข้อมูล"],
+        example:"Captain Trent gave his men a full briefing.",
+        exampleTh:"ผู้กองเทรนต์บรรยายสรุปข้อมูลทั้งหมดให้ลูกน้องของเขาฟัง" },
+      { en:"briefcase", pos:"n.", phonetic:"บรีฟ-เคส", meanings:["กระเป๋าเอกสาร","กระเป๋าใส่เอกสาร","กระเป๋าทำงาน"],
+        example:"He wore a torn suit and carried a battered briefcase.",
+        exampleTh:"เขาสวมสูทขาดและถือกระเป๋าเอกสารเก่าๆ" },
+      { en:"bulletin", pos:"n.", phonetic:"บุล-เล-ทิน", meanings:["แถลงการณ์, ประกาศ","ข่าวแจ้งเวียน","สาส์นแจ้งข่าว"],
+        example:"The government will issue an official bulletin later this week.",
+        exampleTh:"รัฐบาลจะออกแถลงการณ์อย่างเป็นทางการภายในสัปดาห์นี้" },
+      { en:"campaign", pos:"v.", phonetic:"แคม-เพน", meanings:["รณรงค์","จัดกิจกรรมรณรงค์","เคลื่อนไหวเพื่อ"],
+        example:"We campaign on behalf of consumers.",
+        exampleTh:"เรารณรงค์ในนามของผู้บริโภค" },
+      { en:"critical", pos:"adj.", phonetic:"คริท-ทิ-เคิล", meanings:["วิกฤติ","สำคัญยิ่ง","จำเป็นอย่างยิ่ง"],
+        example:"Industry leaders are working together to address this critical issue.",
+        exampleTh:"ผู้นำในอุตสาหกรรมกำลังร่วมมือกันแก้ไขปัญหาวิกฤตินี้" },
+      { en:"calculate", pos:"v.", phonetic:"แคล-คิว-เลท", meanings:["คำนวณ, คาดการณ์","คิดคำนวณ","ประมาณการ"],
+        example:"Benefit is calculated on the basis of average weekly earnings.",
+        exampleTh:"สวัสดิการคำนวณจากรายได้เฉลี่ยต่อสัปดาห์" },
+      { en:"cancellation", pos:"n.", phonetic:"แคน-เซล-เล-ชั่น", meanings:["การยกเลิก","การยกเลิกนัดหมาย","การล้มเลิก"],
+        example:"We need at least 24 hours' notice of cancellation.",
+        exampleTh:"เราต้องการแจ้งยกเลิกล่วงหน้าอย่างน้อย 24 ชั่วโมง" },
+      { en:"candidate", pos:"n.", phonetic:"แคน-ดิ-เดท", meanings:["ผู้สมัคร","ผู้ลงสมัคร","ผู้เข้าชิงตำแหน่ง"],
+        example:"There were no suitable candidates for the position.",
+        exampleTh:"ไม่มีผู้สมัครที่เหมาะสมสำหรับตำแหน่งนี้เลย" },
+      { en:"career", pos:"n.", phonetic:"คะ-เรียร์", meanings:["อาชีพ","เส้นทางอาชีพ","หน้าที่การงาน"],
+        example:"She achieved a lot in her chosen career.",
+        exampleTh:"เธอประสบความสำเร็จมากมายในอาชีพที่เธอเลือก" },
+      { en:"cause", pos:"n.", phonetic:"คอส", meanings:["สาเหตุ","ต้นเหตุ","มูลเหตุ"],
+        example:"It is not easy to separate cause and effect in this situation.",
+        exampleTh:"ไม่ใช่เรื่องง่ายที่จะแยกสาเหตุและผลลัพธ์ออกจากกันในสถานการณ์นี้" },
+      { en:"charity", pos:"n.", phonetic:"แช-ริ-ที", meanings:["การกุศล","องค์กรการกุศล","ความเมตตากรุณา"],
+        example:"She runs a charity for homeless young people.",
+        exampleTh:"เธอบริหารองค์กรการกุศลเพื่อเยาวชนไร้ที่อยู่อาศัย" },
+      { en:"client", pos:"n.", phonetic:"ไคล-เอินท์", meanings:["ลูกค้า, ผู้ซื้อ","ผู้ว่าจ้าง","ลูกค้าประจำ"],
+        example:"The company needs to focus on its biggest clients.",
+        exampleTh:"บริษัทจำเป็นต้องให้ความสำคัญกับลูกค้ารายใหญ่ที่สุด" },
+      { en:"classify", pos:"v.", phonetic:"คลาส-สิ-ไฟ", meanings:["แยกประเภท","จัดหมวดหมู่","จำแนกประเภท"],
+        example:"We can classify machines in terms of their function.",
+        exampleTh:"เราสามารถแยกประเภทเครื่องจักรตามหน้าที่การใช้งานได้" },
+      { en:"code", pos:"n.", phonetic:"โค้ด", meanings:["รหัส","ระเบียบข้อบังคับ","รหัสลับ"],
+        example:"Tap your code number into the machine.",
+        exampleTh:"กดรหัสตัวเลขของคุณเข้าไปในเครื่อง" },
+      { en:"cost", pos:"n.", phonetic:"คอสท์", meanings:["ต้นทุน","ค่าใช้จ่าย","ราคา"],
+        example:"The company is focused on lowering its operating costs.",
+        exampleTh:"บริษัทมุ่งเน้นการลดต้นทุนการดำเนินงาน" },
+      { en:"confidential", pos:"adj.", phonetic:"คอน-ฟิ-เดน-เชิล", meanings:["เป็นความลับ","ลับเฉพาะ","ไม่เปิดเผย"],
+        example:"There is concern about several confidential documents which have gone missing.",
+        exampleTh:"มีความกังวลเกี่ยวกับเอกสารลับหลายฉบับที่หายไป" },
+      { en:"confusion", pos:"n.", phonetic:"คอน-ฟิว-ชั่น", meanings:["ความสับสน","ความยุ่งเหยิง","ความไม่ชัดเจน"],
+        example:"There is some confusion about what the correct procedure should be.",
+        exampleTh:"มีความสับสนอยู่บ้างว่าขั้นตอนที่ถูกต้องควรเป็นอย่างไร" },
+      { en:"connection", pos:"n.", phonetic:"คอน-เนค-ชั่น", meanings:["ความสัมพันธ์","การเชื่อมโยง","สายสัมพันธ์"],
+        example:"I have some good business connections in New York.",
+        exampleTh:"ผมมีสายสัมพันธ์ทางธุรกิจที่ดีในนิวยอร์ก" },
+      { en:"consultant", pos:"n.", phonetic:"คอน-ซัล-เทินท์", meanings:["ที่ปรึกษา","ผู้ให้คำปรึกษา","ที่ปรึกษาผู้เชี่ยวชาญ"],
+        example:"We brought in a management consultant to sort out the mess.",
+        exampleTh:"เราจ้างที่ปรึกษาด้านการบริหารมาช่วยจัดการความยุ่งเหยิง" },
+      { en:"convince", pos:"v.", phonetic:"คอน-วินซ์", meanings:["โน้มน้าว, ชักจูง","ทำให้เชื่อ","ทำให้เห็นด้วย"],
+        example:"You'll need to convince them of your enthusiasm for the job.",
+        exampleTh:"คุณต้องโน้มน้าวให้พวกเขาเชื่อในความกระตือรือร้นของคุณต่องานนี้" },
+      { en:"consignment", pos:"n.", phonetic:"คอน-ไซน์-เมินท์", meanings:["การส่งมอบ, การส่งของ","สินค้าที่ส่งมอบ","ล็อตสินค้าที่จัดส่ง"],
+        example:"A consignment of medicines is on its way now.",
+        exampleTh:"ขณะนี้ล็อตยากำลังถูกจัดส่งอยู่" },
+      { en:"consider", pos:"v.", phonetic:"คอน-ซิ-เดอร์", meanings:["พิจารณา","ไตร่ตรอง","คำนึงถึง"],
+        example:"It was a carefully considered decision.",
+        exampleTh:"มันเป็นการตัดสินใจที่พิจารณาอย่างรอบคอบ" },
+      { en:"consumer", pos:"n.", phonetic:"คอน-ซูม-เมอร์", meanings:["ผู้บริโภค","ลูกค้าผู้ใช้สินค้า","ผู้ใช้บริการ"],
+        example:"We need to educate consumers about this technology.",
+        exampleTh:"เราจำเป็นต้องให้ความรู้แก่ผู้บริโภคเกี่ยวกับเทคโนโลยีนี้" },
+      { en:"consume", pos:"v.", phonetic:"คอน-ซูม", meanings:["บริโภค","ใช้สอย","กินหรือใช้จนหมด"],
+        example:"25 per cent of the world's population consumes 80 per cent of the planet's resources.",
+        exampleTh:"ประชากรโลกเพียง 25% บริโภคทรัพยากรของโลกไปถึง 80%" },
+      { en:"consult", pos:"v.", phonetic:"คอน-ซัลท์", meanings:["ปรึกษา","ขอคำแนะนำ","หารือ"],
+        example:"If the pain continues, consult your doctor.",
+        exampleTh:"หากยังคงมีอาการเจ็บปวดต่อเนื่อง ให้ปรึกษาแพทย์" },
+      { en:"construction", pos:"n.", phonetic:"คอน-สตรัค-ชั่น", meanings:["การก่อสร้าง","งานก่อสร้าง","การสร้าง"],
+        example:"Construction began this year and will take approximately 18 months.",
+        exampleTh:"การก่อสร้างเริ่มขึ้นในปีนี้และจะใช้เวลาประมาณ 18 เดือน" },
+      { en:"contribute", pos:"v.", phonetic:"คอน-ทริบ-บิวท์", meanings:["ให้ (เพื่อช่วยเหลือ)","ร่วมสมทบ","มีส่วนช่วย"],
+        example:"The company contributed $50,000 towards training costs.",
+        exampleTh:"บริษัทสมทบเงิน 50,000 ดอลลาร์เพื่อค่าใช้จ่ายในการฝึกอบรม" },
+      { en:"contribution", pos:"n.", phonetic:"คอน-ทริ-บิว-ชั่น", meanings:["การบริจาค","เงินสมทบ","ส่วนร่วม"],
+        example:"We were asked to make a contribution towards the cost of the meal.",
+        exampleTh:"เราถูกขอให้ร่วมสมทบค่าใช้จ่ายอาหาร" },
+      { en:"continual", pos:"adj.", phonetic:"คอน-ทิน-นิว-เอิล", meanings:["ต่อเนื่อง","ไม่ขาดสาย","เกิดขึ้นซ้ำๆ"],
+        example:"He was in a continual process of rewriting his material.",
+        exampleTh:"เขาอยู่ในกระบวนการเขียนเนื้อหาใหม่อย่างต่อเนื่อง" },
+      { en:"concern", pos:"n.", phonetic:"คอน-เซิร์น", meanings:["ความกังวล","ความห่วงใย","ความวิตก"],
+        example:"He felt some concern for her safety.",
+        exampleTh:"เขารู้สึกกังวลเกี่ยวกับความปลอดภัยของเธอ" },
+      { en:"complaint", pos:"n.", phonetic:"คอม-เพลนท์", meanings:["การร้องเรียน","คำร้องเรียน","ข้อร้องทุกข์"],
+        example:"We received a number of complaints from customers about the lack of parking facilities.",
+        exampleTh:"เราได้รับการร้องเรียนจากลูกค้าหลายรายเรื่องที่จอดรถไม่เพียงพอ" },
+      { en:"competition", pos:"n.", phonetic:"คอม-เพอ-ทิช-ชั่น", meanings:["การแข่งขัน","คู่แข่งในตลาด","การชิงชัย"],
+        example:"We're going to have a competition to see who can swim the fastest.",
+        exampleTh:"เราจะจัดการแข่งขันดูว่าใครว่ายน้ำได้เร็วที่สุด" },
+      { en:"corporation", pos:"n.", phonetic:"คอร์-เพอ-เร-ชั่น", meanings:["บริษัท","บรรษัท","องค์กรธุรกิจขนาดใหญ่"],
+        example:"The modern corporation has grown out of the industrial age.",
+        exampleTh:"บรรษัทสมัยใหม่เติบโตขึ้นมาจากยุคอุตสาหกรรม" },
+      { en:"criticize", pos:"v.", phonetic:"คริท-ทิ-ไซซ์", meanings:["วิจารณ์","ตำหนิ","วิพากษ์วิจารณ์"],
+        example:"The project has been criticized as a waste of money.",
+        exampleTh:"โครงการนี้ถูกวิจารณ์ว่าเป็นการสิ้นเปลืองเงิน" },
+      { en:"certification", pos:"n.", phonetic:"เซอร์-ทิ-ฟิ-เค-ชั่น", meanings:["ได้รับการรับรอง","ใบรับรอง","การรับรองคุณสมบัติ"],
+        example:"She needs some kind of certification for the job.",
+        exampleTh:"เธอต้องการใบรับรองบางอย่างสำหรับงานนี้" },
+      { en:"chairman", pos:"n.", phonetic:"แชร์-แมิน", meanings:["ประธาน","ประธานกรรมการ","หัวหน้าคณะ"],
+        example:"He steps down as chairman of the Federal Reserve next year.",
+        exampleTh:"เขาจะพ้นจากตำแหน่งประธานธนาคารกลางสหรัฐฯ ในปีหน้า" },
+      { en:"chairperson", pos:"n.", phonetic:"แชร์-เพอร์-เซิน", meanings:["ประธาน","ประธานที่ประชุม","ผู้ดำเนินการประชุม"],
+        example:"The chairperson has been associated with the organization for ten years.",
+        exampleTh:"ประธานคนนี้อยู่กับองค์กรมาแล้วสิบปี" },
+      { en:"criteria", pos:"n.", phonetic:"ไคร-เทีย-เรีย", meanings:["เกณฑ์","หลักเกณฑ์","มาตรฐานการตัดสิน"],
+        example:"She failed to meet the stringent selection criteria.",
+        exampleTh:"เธอไม่ผ่านเกณฑ์การคัดเลือกที่เข้มงวด" },
+      { en:"declare", pos:"v.", phonetic:"ดิ-แคลร์", meanings:["ประกาศ, แถลง","แจ้ง","ยืนยันอย่างเป็นทางการ"],
+        example:"He will probably have to declare bankruptcy.",
+        exampleTh:"เขาอาจจะต้องประกาศล้มละลาย" },
+      { en:"decrease", pos:"v.", phonetic:"ดิ-ครีส", meanings:["ลดลง","ลดจำนวนลง","ลดน้อยลง"],
+        example:"The price of wheat has decreased by 5 per cent.",
+        exampleTh:"ราคาข้าวสาลีลดลง 5 เปอร์เซ็นต์" },
+      { en:"defect", pos:"n.", phonetic:"ดี-เฟ็คท์", meanings:["ข้อบกพร่อง","ตำหนิ","จุดบกพร่อง"],
+        example:"There is evidence that air pollution can cause birth defects.",
+        exampleTh:"มีหลักฐานว่ามลพิษทางอากาศสามารถทำให้เกิดความบกพร่องแต่กำเนิดได้" },
+      { en:"defective", pos:"adj.", phonetic:"ดิ-เฟค-ทิฟ", meanings:["มีข้อบกพร่อง","บกพร่อง","ชำรุด"],
+        example:"Her vision is severely defective.",
+        exampleTh:"สายตาของเธอบกพร่องอย่างรุนแรง" },
+      { en:"definite", pos:"adj.", phonetic:"เดฟ-ฟิ-นิท", meanings:["แน่นอน, แน่ชัด","ชัดเจน","ไม่คลุมเครือ"],
+        example:"He was pretty definite about the price.",
+        exampleTh:"เขาค่อนข้างแน่ชัดเกี่ยวกับราคา" },
+      { en:"delay", pos:"n.", phonetic:"ดิ-เลย์", meanings:["ความล่าช้า","การเลื่อนเวลา","ความชักช้า"],
+        example:"We apologize for the delay in answering your letter.",
+        exampleTh:"เราขออภัยในความล่าช้าที่ตอบจดหมายของท่านช้าไป" },
+      { en:"department", pos:"n.", phonetic:"ดิ-พาร์ท-เมินท์", meanings:["แผนก","ฝ่ายงาน","หน่วยงาน"],
+        example:"She used to work in the IT department.",
+        exampleTh:"เธอเคยทำงานอยู่ในแผนกไอที" },
+      { en:"depend on", pos:"phrv.", phonetic:"ดิ-เพนด์ ออน", meanings:["ขึ้นอยู่กับ","พึ่งพา","อาศัย"],
+        example:"The outcome seems to depend on the type of soil used.",
+        exampleTh:"ผลลัพธ์ดูเหมือนจะขึ้นอยู่กับชนิดของดินที่ใช้" },
+      { en:"determine", pos:"v.", phonetic:"ดิ-เทอร์-มิน", meanings:["กำหนด","ตัดสิน","หาข้อสรุป"],
+        example:"It should be possible to determine the level of interest.",
+        exampleTh:"น่าจะสามารถกำหนดระดับความสนใจได้" },
+      { en:"deterioration", pos:"n.", phonetic:"ดิ-เทีย-เรีย-เร-ชั่น", meanings:["การเสื่อมสภาพ","ความเสื่อมถอย","การแย่ลง"],
+        example:"There has been a serious deterioration in relations between the two countries.",
+        exampleTh:"ความสัมพันธ์ระหว่างสองประเทศเสื่อมถอยลงอย่างรุนแรง" },
+      { en:"discount", pos:"v./n.", phonetic:"ดิส-เคาท์", meanings:["ลดราคา / ส่วนลด","ไม่สนใจ (คำนึงถึง)","หักลด"],
+        example:"You can get a substantial discount off your car insurance.",
+        exampleTh:"คุณสามารถได้รับส่วนลดจำนวนมากสำหรับประกันรถยนต์" },
+      { en:"dismiss", pos:"v.", phonetic:"ดิส-มิส", meanings:["ไม่สนใจ","เลิกจ้าง","ปัดตก"],
+        example:"He dismissed the opinion polls as worthless.",
+        exampleTh:"เขาปัดตกผลสำรวจความคิดเห็นว่าไม่มีคุณค่าอะไร" },
+      { en:"discussion", pos:"n.", phonetic:"ดิส-คัส-ชั่น", meanings:["การสนทนา","การอภิปราย","การพูดคุยแลกเปลี่ยน"],
+        example:"I discovered something interesting during a family discussion.",
+        exampleTh:"ผมค้นพบอะไรบางอย่างที่น่าสนใจระหว่างการพูดคุยกันในครอบครัว" },
+      { en:"discrepancy", pos:"n.", phonetic:"ดิส-เครพ-แพน-ซี", meanings:["ความคลาดเคลื่อน","ความไม่สอดคล้องกัน","ข้อขัดแย้งของข้อมูล"],
+        example:"There were wide discrepancies in the evidence.",
+        exampleTh:"หลักฐานมีความคลาดเคลื่อนกันอย่างมาก" },
+      { en:"disruption", pos:"n.", phonetic:"ดิส-รัพ-ชั่น", meanings:["การหยุดชะงัก","การรบกวน","ความวุ่นวาย"],
+        example:"We might have a disruption of our little project.",
+        exampleTh:"โครงการเล็กๆ ของเราอาจเกิดการหยุดชะงักได้" },
+      { en:"downturn", pos:"n.", phonetic:"ดาวน์-เทิร์น", meanings:["ขาลง, แนวโน้มที่แย่ลง","ภาวะตกต่ำ","การถดถอย"],
+        example:"The building industry is experiencing a severe downturn in its workload.",
+        exampleTh:"อุตสาหกรรมก่อสร้างกำลังเผชิญกับภาวะงานลดลงอย่างหนัก" },
+      { en:"developer", pos:"n.", phonetic:"ดิ-เวล-เลิพ-เพอร์", meanings:["ผู้พัฒนา","นักพัฒนาอสังหาริมทรัพย์","ผู้พัฒนาโครงการ"],
+        example:"A local developer is planning to build a supermarket on the site.",
+        exampleTh:"ผู้พัฒนาโครงการท้องถิ่นวางแผนจะสร้างซูเปอร์มาร์เก็ตบนพื้นที่นี้" },
+      { en:"development", pos:"n.", phonetic:"ดิ-เวล-เลิพ-เมินท์", meanings:["การพัฒนา, ความก้าวหน้า","การเจริญเติบโต","ความคืบหน้า"],
+        example:"The company can offer a number of opportunities for career development.",
+        exampleTh:"บริษัทมีโอกาสมากมายสำหรับการพัฒนาอาชีพ" },
+      { en:"develop", pos:"v.", phonetic:"ดิ-เวล-เลิพ", meanings:["พัฒนา","ปรับปรุงให้ดีขึ้น","สร้างขึ้นมา"],
+        example:"The aim is to develop your personal skills.",
+        exampleTh:"เป้าหมายคือการพัฒนาทักษะส่วนบุคคลของคุณ" },
+      { en:"drastic", pos:"adj.", phonetic:"แดรส-ทิค", meanings:["รุนแรง","เด็ดขาด","หนักหน่วง"],
+        example:"The government is threatening to take drastic action.",
+        exampleTh:"รัฐบาลขู่ว่าจะดำเนินมาตรการที่รุนแรงเด็ดขาด" },
+      { en:"drastically", pos:"adv.", phonetic:"แดรส-ทิ-เคิล-ลี", meanings:["อย่างรุนแรง","อย่างมาก","อย่างฉับพลัน"],
+        example:"Things have started to go drastically wrong.",
+        exampleTh:"สิ่งต่างๆ เริ่มผิดพลาดอย่างรุนแรง" },
+      { en:"drop", pos:"v.", phonetic:"ดรอพ", meanings:["หล่น","ตกลง","ลดลง"],
+        example:"Be careful not to drop that plate.",
+        exampleTh:"ระวังอย่าทำจานใบนั้นหล่น" },
+      { en:"duration", pos:"n.", phonetic:"ดิว-เร-ชั่น", meanings:["ระยะเวลา","ช่วงเวลาที่ดำเนินอยู่","ความยาวนาน"],
+        example:"The next contract will be of shorter duration.",
+        exampleTh:"สัญญาฉบับต่อไปจะมีระยะเวลาสั้นลง" },
+      { en:"effective", pos:"adj.", phonetic:"อิ-เฟค-ทิฟ", meanings:["มีประสิทธิภาพ","ได้ผล","เห็นผลจริง"],
+        example:"We find advertising on the radio very effective.",
+        exampleTh:"เราพบว่าการโฆษณาทางวิทยุได้ผลดีมาก" },
+      { en:"effectively", pos:"adv.", phonetic:"อิ-เฟค-ทิฟ-ลี", meanings:["อย่างได้ผล","อย่างมีประสิทธิภาพ","อย่างเห็นผล"],
+        example:"The company must reduce costs to compete effectively.",
+        exampleTh:"บริษัทต้องลดต้นทุนเพื่อแข่งขันได้อย่างมีประสิทธิภาพ" },
+      { en:"effectiveness", pos:"n.", phonetic:"อิ-เฟค-ทิฟ-เนส", meanings:["ประสิทธิผล","ความได้ผล","ผลลัพธ์ที่มีประสิทธิภาพ"],
+        example:"It quickly established effectiveness and popularity within the community.",
+        exampleTh:"มันสร้างประสิทธิผลและความนิยมในชุมชนได้อย่างรวดเร็ว" },
+      { en:"element", pos:"n.", phonetic:"เอล-ลิ-เมินท์", meanings:["องค์ประกอบ","ส่วนประกอบ","ปัจจัยหนึ่ง"],
+        example:"There are three important elements to consider.",
+        exampleTh:"มีองค์ประกอบสำคัญสามอย่างที่ต้องพิจารณา" },
+      { en:"electricity", pos:"n.", phonetic:"อิ-เลค-ทริส-ซิ-ที", meanings:["กระแสไฟฟ้า","พลังงานไฟฟ้า","ไฟฟ้า"],
+        example:"They are looking to develop more efficient ways of converting sunlight into electricity.",
+        exampleTh:"พวกเขากำลังหาวิธีที่มีประสิทธิภาพมากขึ้นในการเปลี่ยนแสงอาทิตย์เป็นไฟฟ้า" },
+      { en:"employment", pos:"n.", phonetic:"เอ็ม-พลอย-เมินท์", meanings:["การจ้างงาน","งานที่ทำ","สภาพการมีงานทำ"],
+        example:"The company was one of the first to offer meaningful employment to the blind.",
+        exampleTh:"บริษัทนี้เป็นหนึ่งในบริษัทแรกๆ ที่จ้างงานผู้พิการทางสายตาอย่างมีความหมาย" },
+      { en:"employ", pos:"v.", phonetic:"เอ็ม-พลอย", meanings:["จ้าง","ว่าจ้าง","ให้ทำงาน"],
+        example:"His company currently employs 135 workers in total.",
+        exampleTh:"บริษัทของเขาจ้างพนักงานรวมทั้งหมด 135 คนในขณะนี้" },
+      { en:"employer", pos:"n.", phonetic:"เอ็ม-พลอย-เยอร์", meanings:["นายจ้าง","ผู้ว่าจ้าง","เจ้าของกิจการ"],
+        example:"They're very good employers.",
+        exampleTh:"พวกเขาเป็นนายจ้างที่ดีมาก" },
+      { en:"endurance", pos:"n.", phonetic:"เอ็น-ดิว-เริ่นซ์", meanings:["ความอดทน","ความทนทาน","ความสามารถในการอดทน"],
+        example:"She showed great endurance in the face of pain.",
+        exampleTh:"เธอแสดงความอดทนอย่างมากท่ามกลางความเจ็บปวด" },
+      { en:"endure", pos:"v.", phonetic:"เอ็น-ดิวร์", meanings:["อดทน","ทนต่อ","ยืนหยัดต่อสู้"],
+        example:"He had to endure the racist taunts of the crowd.",
+        exampleTh:"เขาต้องอดทนต่อคำเหยียดหยามเชิงเหยียดเชื้อชาติจากฝูงชน" },
+      { en:"evaluate", pos:"v.", phonetic:"อิ-แวล-ลิว-เอท", meanings:["ประเมิน","ประเมินผล","วิเคราะห์คุณค่า"],
+        example:"The trial will evaluate the effectiveness of the different drugs.",
+        exampleTh:"การทดลองนี้จะประเมินประสิทธิภาพของยาแต่ละชนิด" },
+      { en:"engineer", pos:"n.", phonetic:"เอน-จิ-เนียร์", meanings:["วิศวกร","ช่างเทคนิค","ผู้ออกแบบระบบ"],
+        example:"We worked with a team of scientists and engineers.",
+        exampleTh:"เราทำงานร่วมกับทีมนักวิทยาศาสตร์และวิศวกร" },
+      { en:"environment", pos:"n.", phonetic:"เอ็น-ไว-รัน-เมินท์", meanings:["สิ่งแวดล้อม","สภาพแวดล้อม","บรรยากาศรอบตัว"],
+        example:"We aim to provide a pleasant working environment.",
+        exampleTh:"เรามุ่งมั่นที่จะสร้างสภาพแวดล้อมการทำงานที่น่าอยู่" },
+      { en:"enthusiastic", pos:"adj.", phonetic:"เอ็น-ธู-ซิ-แอส-ทิค", meanings:["กระตือรือร้น","มีความตื่นเต้นสนใจ","เต็มใจอย่างยิ่ง"],
+        example:"He was quite enthusiastic about the idea.",
+        exampleTh:"เขากระตือรือร้นกับไอเดียนี้มาก" },
+      { en:"entitlement", pos:"n.", phonetic:"เอ็น-ไทเทิล-เมินท์", meanings:["สิทธิ","สิทธิที่พึงได้รับ","สิทธิประโยชน์"],
+        example:"Holiday entitlements for temporary workers are less than for permanent staff.",
+        exampleTh:"สิทธิวันหยุดของพนักงานชั่วคราวน้อยกว่าพนักงานประจำ" },
+      { en:"enroll", pos:"v.", phonetic:"เอ็น-โรล", meanings:["ลงทะเบียน","สมัครเข้าเรียน","ขึ้นทะเบียน"],
+        example:"You need to enroll before the end of August.",
+        exampleTh:"คุณต้องลงทะเบียนก่อนสิ้นเดือนสิงหาคม" },
+      { en:"enthusiastically", pos:"adv.", phonetic:"เอ็น-ธู-ซิ-แอส-ทิ-เคิล-ลี", meanings:["อย่างกระตือรือร้น","อย่างตื่นเต้น","ด้วยความสนใจอย่างเต็มที่"],
+        example:"'The new program is really well designed,' she says enthusiastically.",
+        exampleTh:"เธอพูดอย่างกระตือรือร้นว่า 'โปรแกรมใหม่นี้ออกแบบมาดีมากจริงๆ'" },
+      { en:"enterprise", pos:"n.", phonetic:"เอ็น-เทอร์-ไพรส์", meanings:["องค์กร","กิจการ","วิสาหกิจ"],
+        example:"They plan to privatize over 100 state-owned enterprises.",
+        exampleTh:"พวกเขาวางแผนแปรรูปรัฐวิสาหกิจกว่า 100 แห่งให้เป็นของเอกชน" },
+      { en:"equivalent", pos:"adj.", phonetic:"อิ-ควิฟ-วะ-เลินท์", meanings:["เท่ากัน, เท่ากับ","เทียบเท่า","มีค่าเท่ากัน"],
+        example:"The price we would pay elsewhere for a broadly equivalent house.",
+        exampleTh:"ราคาที่เราจะจ่ายที่อื่นสำหรับบ้านที่เทียบเท่ากันโดยประมาณ" },
+      { en:"expansion", pos:"n.", phonetic:"เอ็กซ์-แพน-ชั่น", meanings:["การขยายตัว","การขยายกิจการ","การเติบโต"],
+        example:"Despite the recession the company is confident of further expansion.",
+        exampleTh:"แม้จะอยู่ในภาวะเศรษฐกิจถดถอย แต่บริษัทก็มั่นใจว่าจะขยายตัวต่อไปได้" },
+      { en:"expand", pos:"v.", phonetic:"เอ็กซ์-แพนด์", meanings:["ขยายตัว","ขยายกิจการ","เติบโตขึ้น"],
+        example:"I needed to expand my possibilities of making a living.",
+        exampleTh:"ผมจำเป็นต้องขยายลู่ทางในการหาเลี้ยงชีพ" },
+      { en:"expense", pos:"n.", phonetic:"เอ็กซ์-เพนซ์", meanings:["ค่าใช้จ่าย","รายจ่าย","ต้นทุนที่ต้องเสีย"],
+        example:"We were taken out for a meal at the company's expense.",
+        exampleTh:"เราถูกพาไปทานอาหารโดยบริษัทเป็นผู้ออกค่าใช้จ่าย" },
+      { en:"experience", pos:"n.", phonetic:"เอ็กซ์-เพีย-เรียนซ์", meanings:["ประสบการณ์","ความชำนาญ","ประสบการณ์ที่ผ่านมา"],
+        example:"I have over ten years' experience as a teacher.",
+        exampleTh:"ผมมีประสบการณ์การเป็นครูมากกว่าสิบปี" },
+      { en:"express", pos:"adj.", phonetic:"เอ็กซ์-เพรส", meanings:["ด่วน","ชัดแจ้ง","แสดงออกอย่างชัดเจน"],
+        example:"Customers expressed interest in trying the product.",
+        exampleTh:"ลูกค้าแสดงความสนใจที่จะลองใช้ผลิตภัณฑ์นี้" },
+      { en:"expect", pos:"v.", phonetic:"เอ็กซ์-เพคท์", meanings:["คาดหวัง","คาดว่า","ตั้งความหวังไว้"],
+        example:"She confidently expects to win.",
+        exampleTh:"เธอมั่นใจและคาดหวังว่าจะชนะ" },
+      { en:"excess", pos:"n.", phonetic:"เอ็ก-เซส", meanings:["จำนวนที่มากเกินไป","ส่วนเกิน","ความเกินพอดี"],
+        example:"In an excess of enthusiasm I agreed to work late.",
+        exampleTh:"ด้วยความกระตือรือร้นที่มากเกินไป ผมเลยตกลงทำงานล่วงเวลา" },
+      { en:"excessive", pos:"adj.", phonetic:"เอ็ก-เซส-ซิฟ", meanings:["ซึ่งมากเกินไป","เกินความจำเป็น","เกินขอบเขต"],
+        example:"They complained about the excessive noise coming from the upstairs flat.",
+        exampleTh:"พวกเขาบ่นเรื่องเสียงดังเกินไปจากห้องชั้นบน" },
+      { en:"executive", pos:"n.", phonetic:"เอ็ก-เซค-คิว-ทิฟ", meanings:["ผู้บริหาร","ผู้บริหารระดับสูง","ฝ่ายบริหาร"],
+        example:"He's a senior executive in a computer firm.",
+        exampleTh:"เขาเป็นผู้บริหารระดับสูงของบริษัทคอมพิวเตอร์แห่งหนึ่ง" },
+      { en:"engage", pos:"v.", phonetic:"เอ็น-เกจ", meanings:["มีส่วนร่วม","ดึงดูดให้เข้าร่วม","ทำให้สนใจ"],
+        example:"The party is attempting to engage young voters politically.",
+        exampleTh:"พรรคกำลังพยายามดึงผู้มีสิทธิเลือกตั้งวัยหนุ่มสาวให้มีส่วนร่วมทางการเมือง" },
+      { en:"establish", pos:"v.", phonetic:"เอส-แทบ-ลิช", meanings:["สร้าง, จัดตั้ง","ก่อตั้ง","สถาปนา"],
+        example:"The committee was established in 1912.",
+        exampleTh:"คณะกรรมการนี้ก่อตั้งขึ้นในปี 1912" },
+      { en:"estimate", pos:"v.", phonetic:"เอส-ทิ-เมท", meanings:["ประมาณการ","คาดคะเน","ประเมินค่า"],
+        example:"All variables can be estimated from the data.",
+        exampleTh:"ตัวแปรทั้งหมดสามารถประมาณการได้จากข้อมูล" },
+      { en:"extend", pos:"v.", phonetic:"เอ็กซ์-เทนด์", meanings:["ต่ออายุ, ขยายเวลา","ขยายออกไป","ยืดออกไป"],
+        example:"The proposal was to extend paid leave to six months.",
+        exampleTh:"ข้อเสนอคือการขยายวันลาแบบได้รับเงินเดือนเป็นหกเดือน" },
+      { en:"extension", pos:"n.", phonetic:"เอ็กซ์-เทน-ชั่น", meanings:["การยืดขยาย","การต่อเวลา","ส่วนต่อขยาย"],
+        example:"The bank plans various extensions to its credit facilities.",
+        exampleTh:"ธนาคารวางแผนขยายวงเงินสินเชื่อในหลายรูปแบบ" },
+      { en:"external", pos:"adj.", phonetic:"เอ็กซ์-เทอร์-เนิล", meanings:["ภายนอก","จากภายนอก","ด้านนอก"],
+        example:"The lotion is for external use only.",
+        exampleTh:"โลชั่นนี้ใช้สำหรับภายนอกเท่านั้น" },
+      { en:"examination", pos:"n.", phonetic:"เอ็ก-แซม-มิ-เน-ชั่น", meanings:["การตรวจสอบ","การสอบ","การตรวจอย่างละเอียด"],
+        example:"Careful examination of the ruins revealed an even earlier temple.",
+        exampleTh:"การตรวจสอบซากปรักหักพังอย่างละเอียดเผยให้เห็นวัดที่เก่าแก่กว่าเดิม" },
+      { en:"examine", pos:"v.", phonetic:"เอ็ก-แซม-มิน", meanings:["ไต่สวน, สอบสวน","ตรวจสอบ","ตรวจดูอย่างละเอียด"],
+        example:"It is necessary to examine how the proposals can be carried out.",
+        exampleTh:"จำเป็นต้องตรวจสอบว่าข้อเสนอนี้จะดำเนินการได้อย่างไร" },
+      { en:"exploration", pos:"n.", phonetic:"เอ็กซ์-พลอ-เร-ชั่น", meanings:["การสำรวจ","การสำรวจค้นหา","การศึกษาเชิงลึก"],
+        example:"Extensive exploration was carried out using the latest drilling technology.",
+        exampleTh:"มีการสำรวจอย่างกว้างขวางโดยใช้เทคโนโลยีการขุดเจาะล่าสุด" },
+      { en:"experiment", pos:"n.", phonetic:"เอ็กซ์-เพีย-ริ-เมินท์", meanings:["การทดลองทางวิทยาศาสตร์","การทดสอบ","การทดลอง"],
+        example:"The results of the experiment were inconclusive.",
+        exampleTh:"ผลการทดลองยังไม่สามารถสรุปได้ชัดเจน" },
+      { en:"especially", pos:"adv.", phonetic:"เอส-เพ-ชอล-ลี", meanings:["โดยเฉพาะอย่างยิ่ง","โดยเฉพาะ","ยิ่งไปกว่านั้น"],
+        example:"The car is quite small, especially if you have children.",
+        exampleTh:"รถคันนี้ค่อนข้างเล็ก โดยเฉพาะถ้าคุณมีลูก" },
+      { en:"fault", pos:"n.", phonetic:"ฟอลท์", meanings:["ความผิด, ข้อผิดพลาด","จุดบกพร่อง","ข้อเสีย"],
+        example:"They believe an electricity fault was the cause.",
+        exampleTh:"พวกเขาเชื่อว่าความผิดพลาดทางไฟฟ้าเป็นสาเหตุ" },
+      { en:"factor", pos:"n.", phonetic:"แฟค-เทอร์", meanings:["ปัจจัย","องค์ประกอบสำคัญ","ตัวแปรที่มีผล"],
+        example:"We have identified a few key factors in the project's success.",
+        exampleTh:"เราได้ระบุปัจจัยสำคัญบางประการที่ทำให้โครงการนี้ประสบความสำเร็จ" },
+      { en:"factory", pos:"n.", phonetic:"แฟค-เทอ-รี", meanings:["โรงงาน","สถานที่ผลิต","โรงงานอุตสาหกรรม"],
+        example:"The factory closed down ten years ago.",
+        exampleTh:"โรงงานนี้ปิดตัวลงเมื่อสิบปีก่อน" },
+      { en:"fail", pos:"v.", phonetic:"เฟล", meanings:["ล้มเหลว","ไม่สำเร็จ","สอบตก"],
+        example:"Many diets fail because they are boring.",
+        exampleTh:"การควบคุมอาหารหลายแบบล้มเหลวเพราะน่าเบื่อ" },
+      { en:"facilitate", pos:"v.", phonetic:"ฟะ-ซิล-ลิ-เทท", meanings:["อำนวยความสะดวก","ทำให้ง่ายขึ้น","ช่วยให้ราบรื่น"],
+        example:"Computers can be used to facilitate language learning.",
+        exampleTh:"คอมพิวเตอร์สามารถใช้อำนวยความสะดวกในการเรียนภาษาได้" },
+      { en:"found", pos:"v.", phonetic:"เฟาน์ด์", meanings:["ก่อตั้ง","จัดตั้งขึ้น","สถาปนา"],
+        example:"The town was founded by English settlers in 1790.",
+        exampleTh:"เมืองนี้ก่อตั้งโดยผู้ตั้งถิ่นฐานชาวอังกฤษในปี 1790" },
+      { en:"former", pos:"adj.", phonetic:"ฟอร์-เมอร์", meanings:["ก่อนหน้านี้, ก่อน","ในอดีต","อดีต"],
+        example:"The former teacher, a lady, was too indulgent.",
+        exampleTh:"ครูคนเดิม ซึ่งเป็นผู้หญิง ใจดีเกินไป" },
+      { en:"foreign", pos:"adj.", phonetic:"ฟอ-เริน", meanings:["เกี่ยวกับต่างประเทศ","จากต่างประเทศ","ต่างชาติ"],
+        example:"I went to the bank to get some foreign currency.",
+        exampleTh:"ผมไปธนาคารเพื่อแลกเงินตราต่างประเทศ" },
+      { en:"functional", pos:"adj.", phonetic:"ฟังค์-ชอน-เนิล", meanings:["ซึ่งสามารถนำไปใช้เป็นประโยชน์","ใช้งานได้จริง","เน้นประโยชน์ใช้สอย"],
+        example:"The office was large and functional rather than welcoming.",
+        exampleTh:"ออฟฟิศนี้กว้างขวางและเน้นประโยชน์ใช้สอยมากกว่าความอบอุ่นน่าอยู่" },
+      { en:"function", pos:"n.", phonetic:"ฟังค์-ชั่น", meanings:["หน้าที่","บทบาท","การทำงาน"],
+        example:"The club serves a useful function as a meeting place.",
+        exampleTh:"ชมรมนี้ทำหน้าที่เป็นสถานที่นัดพบที่มีประโยชน์" },
+      { en:"faithfulness", pos:"n.", phonetic:"เฟธ-ฟุล-เนส", meanings:["ความซื่อสัตย์, ความภักดี","ความจงรักภักดี","ความไว้วางใจได้"],
+        example:"She had doubts about his faithfulness.",
+        exampleTh:"เธอมีข้อสงสัยเกี่ยวกับความซื่อสัตย์ของเขา" },
+      { en:"farewell", pos:"n.", phonetic:"แฟร์-เวล", meanings:["การอำลา, การกล่าวลา","คำอำลา","การจากลา"],
+        example:"She said her farewells and left.",
+        exampleTh:"เธอกล่าวคำอำลาแล้วก็จากไป" },
+      { en:"flaw", pos:"n.", phonetic:"ฟลอว์", meanings:["ข้อบกพร่อง","จุดอ่อน","ตำหนิ"],
+        example:"There is still a basic flaw in your selection procedure.",
+        exampleTh:"ขั้นตอนการคัดเลือกของคุณยังมีข้อบกพร่องพื้นฐานอยู่" },
+      { en:"flexible", pos:"adj.", phonetic:"เฟล็ก-ซิ-เบิล", meanings:["ซึ่งยืดหยุ่นได้","คล่องตัว","ปรับเปลี่ยนได้ง่าย"],
+        example:"You need to be more flexible and imaginative in your approach.",
+        exampleTh:"คุณต้องยืดหยุ่นและมีความคิดสร้างสรรค์มากขึ้นในแนวทางของคุณ" },
+      { en:"fruition", pos:"n.", phonetic:"ฟรู-อิช-ชั่น", meanings:["การบรรลุผล, การเกิดผล","ผลสำเร็จ","การเป็นจริง"],
+        example:"After months of hard work, our plans finally came to fruition.",
+        exampleTh:"หลังจากทำงานหนักมาหลายเดือน แผนของเราก็สำเร็จเป็นผลในที่สุด" },
+      { en:"fluctuate", pos:"v.", phonetic:"ฟลัค-ชู-เอท", meanings:["ขึ้นๆ ลงๆ, ผันผวน","แปรปรวน","เปลี่ยนแปลงไม่แน่นอน"],
+        example:"The rate of inflation has been fluctuating around 4% for some time.",
+        exampleTh:"อัตราเงินเฟ้อผันผวนอยู่ที่ประมาณ 4% มาระยะหนึ่งแล้ว" },
+      { en:"firm", pos:"n.", phonetic:"เฟิร์ม", meanings:["บริษัท","กิจการ","ห้างร้าน"],
+        example:"She works for a firm of management consultants based in London.",
+        exampleTh:"เธอทำงานให้กับบริษัทที่ปรึกษาด้านการบริหารซึ่งตั้งอยู่ในลอนดอน" },
+      { en:"goods", pos:"n.", phonetic:"กูดส์", meanings:["สินค้า","สินค้าที่ขนส่ง","ผลิตภัณฑ์"],
+        example:"The goods will be delivered within ten days.",
+        exampleTh:"สินค้าจะถูกจัดส่งภายในสิบวัน" },
+      { en:"grievance", pos:"n.", phonetic:"กรี-เวินซ์", meanings:["ข้อข้องใจ","ข้อร้องทุกข์","ความไม่พอใจที่ร้องเรียน"],
+        example:"He had a personal grievance against the professor.",
+        exampleTh:"เขามีข้อข้องใจส่วนตัวกับอาจารย์คนนั้น" },
+      { en:"growth", pos:"n.", phonetic:"โกรธ", meanings:["การเจริญเติบโต","การขยายตัว","การเติบโต"],
+        example:"Remove dead leaves to encourage new growth.",
+        exampleTh:"เด็ดใบที่แห้งตายออกเพื่อกระตุ้นการเจริญเติบโตใหม่" },
+      { en:"gradually", pos:"adv.", phonetic:"แกรด-จวล-ลี", meanings:["ค่อยๆ","ทีละน้อย","อย่างช้าๆ"],
+        example:"Women have gradually become more involved in the decision-making process.",
+        exampleTh:"ผู้หญิงเข้ามามีส่วนร่วมในกระบวนการตัดสินใจมากขึ้นทีละน้อย" },
+      { en:"guide", pos:"v.", phonetic:"ไกด์", meanings:["แนะนำ","นำทาง","ชี้แนะ"],
+        example:"He guided me in my research.",
+        exampleTh:"เขาให้คำแนะนำผมในงานวิจัย" },
+      { en:"guideline", pos:"n.", phonetic:"ไกด์-ไลน์", meanings:["แนวทาง","แนวปฏิบัติ","ข้อกำหนดแนวทาง"],
+        example:"The guidelines require this information to be made available to the public.",
+        exampleTh:"แนวทางปฏิบัตินี้กำหนดให้ต้องเปิดเผยข้อมูลนี้แก่สาธารณะ" },
+      { en:"gather", pos:"v.", phonetic:"แกธ-เธอร์", meanings:["ชุมนุม, รวมตัว","รวบรวม","เก็บรวบรวม"],
+        example:"The whole family gathered together at Ray's home.",
+        exampleTh:"ทั้งครอบครัวมารวมตัวกันที่บ้านของเรย์" },
+      { en:"global", pos:"adj.", phonetic:"โกล-เบิล", meanings:["ระดับโลก, ทั่วทั้งโลก","สากล","ทั่วโลก"],
+        example:"This year the global economy will grow by about 4 per cent.",
+        exampleTh:"ปีนี้เศรษฐกิจโลกจะเติบโตประมาณ 4 เปอร์เซ็นต์" },
+      { en:"handle", pos:"v.", phonetic:"แฮน-เดิล", meanings:["จัดการ, รับมือ","ดูแลจัดการ","ควบคุมสถานการณ์"],
+        example:"He decided to handle things himself.",
+        exampleTh:"เขาตัดสินใจจัดการเรื่องต่างๆ ด้วยตัวเอง" },
+      { en:"haphazard", pos:"adj.", phonetic:"แฮพ-แฮซ-เซิร์ด", meanings:["ซึ่งไม่เป็นระบบ","สะเปะสะปะ","ไม่มีการวางแผน"],
+        example:"In the early years training was haphazard.",
+        exampleTh:"ในช่วงแรกๆ การฝึกอบรมเป็นไปอย่างไม่มีระบบ" },
+      { en:"hardware", pos:"n.", phonetic:"ฮาร์ด-แวร์", meanings:["เครื่องมือ, อุปกรณ์คอมพิวเตอร์","ฮาร์ดแวร์","อุปกรณ์เครื่องจักร"],
+        example:"The laptop drawing tablet is a very useful piece of hardware.",
+        exampleTh:"แท็บเล็ตวาดภาพสำหรับแล็ปท็อปเป็นฮาร์ดแวร์ที่มีประโยชน์มาก" },
+      { en:"harmonious", pos:"adj.", phonetic:"ฮาร์-โม-เนียส", meanings:["ซึ่งเข้ากันได้ดี","สามัคคี","กลมกลืน"],
+        example:"A harmonious alliance between management and workers.",
+        exampleTh:"พันธมิตรที่กลมกลืนกันระหว่างฝ่ายบริหารและพนักงาน" },
+      { en:"hasten", pos:"v.", phonetic:"เฮ-เซิ่น", meanings:["รีบ, เร่ง","เร่งรีบทำ","ทำให้เร็วขึ้น"],
+        example:"I hasten to add that I knew nothing of the fraud at the time.",
+        exampleTh:"ผมขอรีบเสริมว่าตอนนั้นผมไม่รู้เรื่องการฉ้อโกงเลย" },
+      { en:"haste", pos:"n.", phonetic:"เฮสท์", meanings:["ความเร่งรีบ","ความรีบร้อน","ความเร่งด่วน"],
+        example:"In her haste to complete the work on time, she made a number of mistakes.",
+        exampleTh:"ด้วยความรีบร้อนที่จะทำงานให้เสร็จทันเวลา เธอทำผิดพลาดหลายจุด" },
+      { en:"haggle", pos:"v.", phonetic:"แฮก-เกิล", meanings:["ต่อรอง","ต่อรองราคา","ต่อล้อต่อเถียงเรื่องราคา"],
+        example:"You can sometimes haggle a good discount.",
+        exampleTh:"บางครั้งคุณสามารถต่อรองขอส่วนลดดีๆ ได้" },
+      { en:"hesitate", pos:"v.", phonetic:"เฮส-ซิ-เทท", meanings:["ลังเล","รีรอ","ไม่แน่ใจ"],
+        example:"I didn't hesitate about working with Mali.",
+        exampleTh:"ผมไม่ลังเลเลยที่จะทำงานร่วมกับมาลี" },
+      { en:"head office", pos:"n.", phonetic:"เฮด ออฟ-ฟิส", meanings:["สำนักงานใหญ่","สำนักงานกลาง","สำนักงานหลัก"],
+        example:"Their head office is in New York.",
+        exampleTh:"สำนักงานใหญ่ของพวกเขาอยู่ที่นิวยอร์ก" },
+      { en:"headquarters", pos:"n.", phonetic:"เฮด-ควอ-เตอร์ส", meanings:["สำนักงานใหญ่","ศูนย์บัญชาการ","ที่ทำการหลัก"],
+        example:"I'm now based at headquarters.",
+        exampleTh:"ตอนนี้ผมประจำอยู่ที่สำนักงานใหญ่" },
+      { en:"hire", pos:"v.", phonetic:"ไฮร์", meanings:["จ้าง","ว่าจ้าง","เช่า"],
+        example:"We only want to hire permanent staff.",
+        exampleTh:"เราต้องการจ้างเฉพาะพนักงานประจำเท่านั้น" },
+      { en:"host", pos:"n.", phonetic:"โฮสท์", meanings:["เจ้าภาพ","ผู้จัดงาน","ผู้ต้อนรับ"],
+        example:"The college is playing host to a group of visiting Russian scientists.",
+        exampleTh:"วิทยาลัยกำลังเป็นเจ้าภาพต้อนรับกลุ่มนักวิทยาศาสตร์ชาวรัสเซียที่มาเยือน" },
+      { en:"hybrid", pos:"n.", phonetic:"ไฮ-บริด", meanings:["สิ่งที่เกิดจากการผสมขึ้นมา","ลูกผสม","สิ่งผสมผสาน"],
+        example:"The music was a hybrid of Western pop and traditional folk song.",
+        exampleTh:"เพลงนี้เป็นการผสมผสานระหว่างเพลงป๊อปตะวันตกกับเพลงพื้นบ้านดั้งเดิม" },
+      { en:"insure", pos:"v.", phonetic:"อิน-ชัวร์", meanings:["ประกัน","ทำประกันภัย","คุ้มครองความเสี่ยง"],
+        example:"The company can refuse to insure a property that does not have window locks.",
+        exampleTh:"บริษัทสามารถปฏิเสธการทำประกันทรัพย์สินที่ไม่มีกลอนล็อกหน้าต่างได้" },
+      { en:"institute", pos:"n.", phonetic:"อิน-สติ-ทิวท์", meanings:["สถาบัน, องค์กร","สถาบันวิชาการ","หน่วยงานทางวิชาการ"],
+        example:"He is a member of the Institute of Chartered Accountants.",
+        exampleTh:"เขาเป็นสมาชิกของสถาบันผู้สอบบัญชีรับอนุญาต" },
+      { en:"include", pos:"v.", phonetic:"อิน-คลูด", meanings:["รวม, มี","นับรวมด้วย","ประกอบไปด้วย"],
+        example:"The festival is expanding to include more fringe events.",
+        exampleTh:"เทศกาลนี้กำลังขยายให้รวมกิจกรรมข้างเคียงมากขึ้น" },
+      { en:"incompetent", pos:"adj.", phonetic:"อิน-คอม-พิ-เทินท์", meanings:["ซึ่งไร้ความสามารถ","ไม่มีฝีมือ","ไร้ประสิทธิภาพ"],
+        example:"She worked for years under an incompetent manager.",
+        exampleTh:"เธอทำงานภายใต้ผู้จัดการที่ไร้ความสามารถอยู่หลายปี" },
+      { en:"itemize", pos:"v.", phonetic:"ไอ-เท็ม-ไมซ์", meanings:["ลงรายละเอียด","แจกแจงเป็นรายการ","ระบุเป็นข้อๆ"],
+        example:"We had to provide an itemized list of what had been stolen.",
+        exampleTh:"เราต้องจัดทำรายการแจกแจงสิ่งของที่ถูกขโมยไป" },
+      { en:"ideal", pos:"adj.", phonetic:"ไอ-เดียล", meanings:["ซึ่งอยู่ในอุดมคติ","เหมาะสมที่สุด","ดีเลิศ"],
+        example:"She's the ideal candidate for the job.",
+        exampleTh:"เธอคือผู้สมัครที่เหมาะสมที่สุดสำหรับตำแหน่งนี้" },
+      { en:"identification", pos:"n.", phonetic:"ไอ-เดน-ทิ-ฟิ-เค-ชั่น", meanings:["การแสดงตัว, การระบุ","บัตรประจำตัว","การพิสูจน์ตัวตน"],
+        example:"Biometric identification methods include fingerprints and facial recognition scanners.",
+        exampleTh:"วิธีการระบุตัวตนทางชีวมิติรวมถึงลายนิ้วมือและเครื่องสแกนใบหน้า" },
+      { en:"identify", pos:"v.", phonetic:"ไอ-เดน-ทิ-ไฟ", meanings:["ระบุชื่อ, ระบุตัว","ชี้ตัวได้","จำแนกให้ทราบ"],
+        example:"She was able to identify her attacker.",
+        exampleTh:"เธอสามารถระบุตัวผู้ทำร้ายเธอได้" },
+      { en:"indicate", pos:"v.", phonetic:"อิน-ดิ-เคท", meanings:["บ่งบอก, แสดง","ชี้ให้เห็น","ส่งสัญญาณ"],
+        example:"A yellowing of the skin indicates jaundice.",
+        exampleTh:"ผิวหนังที่เหลืองบ่งบอกถึงอาการดีซ่าน" },
+      { en:"ignore", pos:"v.", phonetic:"อิก-นอร์", meanings:["ละเลย, ไม่ใส่ใจ","เพิกเฉย","มองข้าม"],
+        example:"I made a suggestion but they chose to ignore it.",
+        exampleTh:"ผมเสนอความเห็นไป แต่พวกเขาเลือกที่จะเพิกเฉย" },
+      { en:"illogical", pos:"adj.", phonetic:"อิล-ลอจ-จิ-เคิล", meanings:["ซึ่งไม่มีเหตุผล","ไร้เหตุผล","ขัดกับตรรกะ"],
+        example:"She has an illogical fear of insects.",
+        exampleTh:"เธอมีความกลัวแมลงแบบไม่มีเหตุผล" },
+      { en:"illustrious", pos:"adj.", phonetic:"อิล-ลัส-เทรียส", meanings:["โดดเด่น, มีชื่อเสียง","เลื่องชื่อ","ยิ่งใหญ่"],
+        example:"The composer was one of many illustrious visitors to the town.",
+        exampleTh:"นักแต่งเพลงคนนี้เป็นหนึ่งในผู้มาเยือนเมืองที่มีชื่อเสียงหลายคน" },
+      { en:"individual", pos:"adj.", phonetic:"อิน-ดิ-วิด-จวล", meanings:["รายบุคคล, แต่ละบุคคล","เฉพาะบุคคล","ส่วนบุคคล"],
+        example:"We interviewed each individual member of the community.",
+        exampleTh:"เราสัมภาษณ์สมาชิกแต่ละคนในชุมชนเป็นรายบุคคล" },
+      { en:"individually", pos:"adv.", phonetic:"อิน-ดิ-วิด-จวล-ลี", meanings:["เป็นรายบุคคล","แยกเป็นแต่ละคน","ทีละคน"],
+        example:"The hotel has 100 individually designed bedrooms.",
+        exampleTh:"โรงแรมนี้มีห้องพัก 100 ห้องที่ออกแบบแยกเป็นเอกลักษณ์แต่ละห้อง" },
+      { en:"incentive", pos:"n.", phonetic:"อิน-เซน-ทิฟ", meanings:["แรงจูงใจ","สิ่งกระตุ้น","ผลตอบแทนจูงใจ"],
+        example:"There is little incentive for firms to increase the skills of their workers.",
+        exampleTh:"บริษัทมีแรงจูงใจน้อยที่จะเพิ่มทักษะให้พนักงานของตน" },
+      { en:"inconvenience", pos:"n.", phonetic:"อิน-คอน-วี-เนี่ยนซ์", meanings:["ความไม่สะดวก","ความยุ่งยาก","ความลำบากใจ"],
+        example:"We apologize for the delay and regret any inconvenience it may have caused.",
+        exampleTh:"เราขออภัยในความล่าช้าและความไม่สะดวกใดๆ ที่อาจเกิดขึ้น" },
+      { en:"intend", pos:"v.", phonetic:"อิน-เทนด์", meanings:["ตั้งใจ","มุ่งหมาย","ตั้งเป้าจะทำ"],
+        example:"We intend that production will start next month.",
+        exampleTh:"เราตั้งใจว่าการผลิตจะเริ่มขึ้นในเดือนหน้า" },
+      { en:"imitate", pos:"v.", phonetic:"อิม-มิ-เทท", meanings:["เลียนแบบ, ทำตามอย่าง","ลอกเลียน","จำลองแบบ"],
+        example:"No computer can imitate the complex functions of the human brain.",
+        exampleTh:"ไม่มีคอมพิวเตอร์เครื่องใดสามารถเลียนแบบการทำงานที่ซับซ้อนของสมองมนุษย์ได้" },
+      { en:"impression", pos:"n.", phonetic:"อิม-เพรส-ชั่น", meanings:["ความประทับใจ","ความรู้สึกแรกพบ","ภาพลักษณ์"],
+        example:"My first impression of him was favourable.",
+        exampleTh:"ความประทับใจแรกที่ผมมีต่อเขาเป็นไปในทางที่ดี" },
+      { en:"immediate", pos:"adj.", phonetic:"อิม-มี-เดียท", meanings:["ทันทีทันใด","เร่งด่วน","ในทันที"],
+        example:"The company announced the immediate availability of an updated version of the software.",
+        exampleTh:"บริษัทประกาศว่าซอฟต์แวร์เวอร์ชันอัปเดตพร้อมใช้งานทันที" },
+      { en:"impel", pos:"v.", phonetic:"อิม-เพล", meanings:["ผลักดัน, บังคับ","กระตุ้นให้ทำ","ผลักดันให้เกิดขึ้น"],
+        example:"There are various reasons that impel me to that conclusion.",
+        exampleTh:"มีเหตุผลหลายอย่างที่ผลักดันให้ผมได้ข้อสรุปนั้น" },
+      { en:"imply", pos:"v.", phonetic:"อิม-พลาย", meanings:["บ่งบอกถึง, บอกเป็นนัย","สื่อความหมายแฝง","แสดงนัยว่า"],
+        example:"I never meant to imply any criticism.",
+        exampleTh:"ผมไม่เคยตั้งใจจะสื่อนัยวิพากษ์วิจารณ์ใดๆ" },
+      { en:"impact", pos:"n.", phonetic:"อิม-แพคท์", meanings:["ผลกระทบ","แรงกระแทก","อิทธิพลที่มีต่อสิ่งใดสิ่งหนึ่ง"],
+        example:"The project's impact on the environment should be minimal.",
+        exampleTh:"ผลกระทบของโครงการนี้ต่อสิ่งแวดล้อมน่าจะมีน้อยมาก" },
+      { en:"impediment", pos:"n.", phonetic:"อิม-เพด-ดิ-เมินท์", meanings:["การขัดขวาง, สิ่งกีดขวาง","อุปสรรค","ตัวขัดขวางความก้าวหน้า"],
+        example:"The level of inflation is a serious impediment to economic recovery.",
+        exampleTh:"ระดับเงินเฟ้อเป็นอุปสรรคสำคัญต่อการฟื้นตัวทางเศรษฐกิจ" },
+      { en:"improve", pos:"v.", phonetic:"อิม-พรูฟ", meanings:["ปรับปรุง, พัฒนา","ทำให้ดีขึ้น","ยกระดับ"],
+        example:"Engineers are working to improve this technology.",
+        exampleTh:"วิศวกรกำลังทำงานเพื่อพัฒนาเทคโนโลยีนี้ให้ดีขึ้น" },
+      { en:"improvement", pos:"n.", phonetic:"อิม-พรูฟ-เมินท์", meanings:["การปรับปรุง","ความก้าวหน้าที่ดีขึ้น","การพัฒนาให้ดีขึ้น"],
+        example:"The economy has shown significant improvement over the past 6 months.",
+        exampleTh:"เศรษฐกิจแสดงให้เห็นการปรับปรุงที่ดีขึ้นอย่างมีนัยสำคัญในช่วง 6 เดือนที่ผ่านมา" },
+      { en:"invite", pos:"v.", phonetic:"อิน-ไวท์", meanings:["เชิญ","เชื้อเชิญ","ขอเชิญมาร่วม"],
+        example:"Let's invite them all for dinner.",
+        exampleTh:"เชิญพวกเขาทุกคนมาทานอาหารเย็นด้วยกันเถอะ" },
+      { en:"inexperienced", pos:"adj.", phonetic:"อิน-เอ็กซ์-เพีย-เรียนซ์ท", meanings:["ซึ่งไร้ประสบการณ์","ยังไม่ชำนาญ","ขาดประสบการณ์"],
+        example:"She was inexperienced in teaching art.",
+        exampleTh:"เธอยังขาดประสบการณ์ในการสอนศิลปะ" },
+      { en:"information", pos:"n.", phonetic:"อิน-ฟอร์-เม-ชั่น", meanings:["ข้อมูล","ข่าวสาร","สารสนเทศ"],
+        example:"More detailed information is not yet available.",
+        exampleTh:"ยังไม่มีข้อมูลรายละเอียดเพิ่มเติมในขณะนี้" },
+      { en:"install", pos:"v.", phonetic:"อิน-สตอล", meanings:["ติดตั้ง","ตั้งค่าให้ใช้งาน","ติดตั้งระบบ"],
+        example:"They're planning to install a new drainage system.",
+        exampleTh:"พวกเขากำลังวางแผนติดตั้งระบบระบายน้ำใหม่" },
+      { en:"installation", pos:"n.", phonetic:"อิน-สตอล-เล-ชั่น", meanings:["การติดตั้ง","กระบวนการติดตั้ง","การจัดวางระบบ"],
+        example:"Installation of the new system will take several days.",
+        exampleTh:"การติดตั้งระบบใหม่จะใช้เวลาหลายวัน" },
+      { en:"inventory", pos:"n.", phonetic:"อิน-เวิน-ทอ-รี", meanings:["สินค้าคงคลัง","บัญชีรายการสินค้า","รายการทรัพย์สิน"],
+        example:"The inventory lists many rare items.",
+        exampleTh:"บัญชีสินค้าคงคลังนี้มีรายการของหายากอยู่มากมาย" },
+      { en:"invoice", pos:"n.", phonetic:"อิน-วอยซ์", meanings:["ใบแจ้งหนี้","ใบกำกับสินค้า","เอกสารเรียกเก็บเงิน"],
+        example:"Please pay the final invoice within two weeks.",
+        exampleTh:"กรุณาชำระใบแจ้งหนี้ฉบับสุดท้ายภายในสองสัปดาห์" },
+      { en:"issue", pos:"n.", phonetic:"อิช-ชู", meanings:["ปัญหา","ประเด็น","ฉบับ (ของสิ่งพิมพ์)"],
+        example:"This is a big issue; we need more time to think about it.",
+        exampleTh:"นี่เป็นประเด็นใหญ่ เราต้องการเวลามากขึ้นในการคิดเรื่องนี้" },
+      { en:"journal", pos:"n.", phonetic:"เจอร์-เนิล", meanings:["วารสาร","นิตยสารวิชาการ","บันทึกประจำวัน"],
+        example:"The journal comes out five times a year.",
+        exampleTh:"วารสารนี้ออกวางจำหน่ายปีละห้าครั้ง" },
+      { en:"joint", pos:"adj.", phonetic:"จอยท์", meanings:["ร่วมกัน","ร่วมมือกัน","ที่ทำร่วมกัน"],
+        example:"The two sides agreed to establish a joint working group.",
+        exampleTh:"ทั้งสองฝ่ายตกลงที่จะจัดตั้งคณะทำงานร่วมกัน" },
+      { en:"jobless", pos:"adj.", phonetic:"จ๊อบ-เลส", meanings:["ไม่มีงานทำ","ตกงาน","ว่างงาน"],
+        example:"The company has plans to make more people jobless.",
+        exampleTh:"บริษัทมีแผนที่จะทำให้คนตกงานเพิ่มมากขึ้น" },
+      { en:"judgment", pos:"n.", phonetic:"จัดจ์-เมินท์", meanings:["การพิจารณา, การตัดสิน","วิจารณญาณ","ดุลยพินิจ"],
+        example:"I don't think he's dishonest, but I question his judgement.",
+        exampleTh:"ผมไม่คิดว่าเขาไม่ซื่อสัตย์ แต่ผมตั้งคำถามกับวิจารณญาณของเขา" },
+      { en:"knowledge", pos:"n.", phonetic:"นอล-เลจ", meanings:["ความรู้","องค์ความรู้","ความเข้าใจ"],
+        example:"He has a wide knowledge of painting and music.",
+        exampleTh:"เขามีความรู้กว้างขวางเกี่ยวกับจิตรกรรมและดนตรี" },
+      { en:"knowledgeable", pos:"adj.", phonetic:"นอล-เลจ-จะ-เบิล", meanings:["มีความรู้","รอบรู้","เชี่ยวชาญ"],
+        example:"She is very knowledgeable about plants.",
+        exampleTh:"เธอมีความรู้เกี่ยวกับพืชเป็นอย่างดี" },
+      { en:"lease", pos:"n.", phonetic:"ลีส", meanings:["สัญญาเช่า","การเช่าระยะยาว","ข้อตกลงการเช่า"],
+        example:"The company holds the building on a long lease.",
+        exampleTh:"บริษัทถือครองอาคารนี้ด้วยสัญญาเช่าระยะยาว" },
+      { en:"labor", pos:"n.", phonetic:"เล-เบอร์", meanings:["แรงงาน","งานที่ใช้แรงกาย","กำลังคน"],
+        example:"The workers voted to withdraw their labor.",
+        exampleTh:"คนงานลงมติที่จะหยุดทำงาน" },
+      { en:"label", pos:"n.", phonetic:"เล-เบิล", meanings:["ฉลาก","ป้ายกำกับ","สัญลักษณ์ระบุ"],
+        example:"The washing instructions are on the label.",
+        exampleTh:"คำแนะนำการซักอยู่บนฉลาก" },
+      { en:"lay off", pos:"phrv.", phonetic:"เลย์ ออฟ", meanings:["ปลด","เลิกจ้าง","ให้ออกจากงาน"],
+        example:"They had to lay off bullying Jack.",
+        exampleTh:"พวกเขาต้องเลิกจ้างแจ็คที่ชอบรังแกคนอื่น" },
+      { en:"liability", pos:"n.", phonetic:"ไล-อะ-บิล-ลิ-ที", meanings:["ความรับผิดชอบ","ภาระผูกพันทางกฎหมาย","หนี้สิน"],
+        example:"The company cannot accept liability for any damage caused by natural disasters.",
+        exampleTh:"บริษัทไม่สามารถรับผิดชอบต่อความเสียหายใดๆ ที่เกิดจากภัยธรรมชาติ" },
+      { en:"local", pos:"adj.", phonetic:"โล-เคิล", meanings:["ในประเทศ","ท้องถิ่น","ประจำถิ่น"],
+        example:"It was difficult to understand the local dialect.",
+        exampleTh:"เป็นเรื่องยากที่จะเข้าใจภาษาถิ่น" },
+      { en:"manufacture", pos:"n./v.", phonetic:"แมน-นิว-แฟค-เชอร์", meanings:["การผลิตด้วยเครื่องจักร / ผลิต","การผลิตในโรงงาน","การประกอบสร้าง"],
+        example:"This company manufactures the equipment used to make contact lenses.",
+        exampleTh:"บริษัทนี้ผลิตอุปกรณ์ที่ใช้ทำคอนแทคเลนส์" },
+      { en:"maintain", pos:"v.", phonetic:"เมน-เทน", meanings:["รักษาไว้","ดูแลรักษา","คงไว้"],
+        example:"He emphasized the need to maintain the status quo.",
+        exampleTh:"เขาเน้นย้ำความจำเป็นในการรักษาสภาพเดิมไว้" },
+      { en:"maintenance", pos:"n.", phonetic:"เมน-เทอ-เนินซ์", meanings:["การซ่อมบำรุง","การรักษาสภาพ","การดูแลรักษา"],
+        example:"The building has received no regular maintenance since it was vacated in 1998.",
+        exampleTh:"อาคารนี้ไม่ได้รับการซ่อมบำรุงตามปกติเลยตั้งแต่ถูกทิ้งร้างในปี 1998" },
+      { en:"marketing", pos:"n.", phonetic:"มาร์-เก็ท-ติ้ง", meanings:["การตลาด","การทำตลาด","กลยุทธ์การขาย"],
+        example:"She works in sales and marketing.",
+        exampleTh:"เธอทำงานด้านการขายและการตลาด" },
+      { en:"mention", pos:"v.", phonetic:"เมน-ชั่น", meanings:["กล่าวถึง","พูดถึง","เอ่ยถึง"],
+        example:"She didn't mention the economy in her speech.",
+        exampleTh:"เธอไม่ได้พูดถึงเรื่องเศรษฐกิจในการกล่าวสุนทรพจน์" },
+      { en:"meeting", pos:"n.", phonetic:"มี-ทิ่ง", meanings:["การประชุม","การพบปะ","การนัดหมาย"],
+        example:"A public meeting about the proposal takes place on Monday.",
+        exampleTh:"การประชุมสาธารณะเกี่ยวกับข้อเสนอนี้จะจัดขึ้นในวันจันทร์" },
+      { en:"memorandum", pos:"n.", phonetic:"เมม-โม-แรน-ดัม", meanings:["บันทึกข้อความ","บันทึกภายใน","จดหมายเวียน"],
+        example:"The memorandum was dated 23 August, 2001.",
+        exampleTh:"บันทึกข้อความนี้ลงวันที่ 23 สิงหาคม 2001" },
+      { en:"merge", pos:"v.", phonetic:"เมิร์จ", meanings:["ผสาน","รวมกิจการ","ควบรวม"],
+        example:"The company announced plans to merge with its biggest rival.",
+        exampleTh:"บริษัทประกาศแผนควบรวมกิจการกับคู่แข่งรายใหญ่ที่สุด" },
+      { en:"merger", pos:"n.", phonetic:"เมอร์-เจอร์", meanings:["การควบรวมกิจการ","การรวมบริษัท","การผนวกกิจการ"],
+        example:"There are local companies ripe for merger or acquisition.",
+        exampleTh:"มีบริษัทท้องถิ่นหลายแห่งที่พร้อมสำหรับการควบรวมหรือถูกซื้อกิจการ" },
+      { en:"merchandise", pos:"n.", phonetic:"เมอร์-เชิน-ไดซ์", meanings:["สินค้า","สินค้าสำหรับขาย","ผลิตภัณฑ์วางจำหน่าย"],
+        example:"These tokens can be exchanged for merchandise in any of our stores.",
+        exampleTh:"คูปองเหล่านี้สามารถแลกเป็นสินค้าได้ที่ร้านค้าของเราทุกสาขา" },
+      { en:"motivation", pos:"n.", phonetic:"โม-ทิ-เว-ชั่น", meanings:["แรงจูงใจ","แรงบันดาลใจ","แรงกระตุ้นให้ทำ"],
+        example:"Most people said that pay was their main motivation for working.",
+        exampleTh:"คนส่วนใหญ่บอกว่าเงินเดือนคือแรงจูงใจหลักในการทำงานของพวกเขา" },
+      { en:"nominate", pos:"v.", phonetic:"นอม-มิ-เนท", meanings:["เสนอชื่อ","แต่งตั้งให้ดำรงตำแหน่ง","เสนอชื่อเข้าชิง"],
+        example:"She has been nominated for the presidency.",
+        exampleTh:"เธอได้รับการเสนอชื่อชิงตำแหน่งประธานาธิบดี" },
+      { en:"numeral", pos:"n.", phonetic:"นิว-เมอ-เริล", meanings:["ตัวเลข","สัญลักษณ์ตัวเลข","เลขจำนวน"],
+        example:"You could present inputs of numeral images with the expected outputs.",
+        exampleTh:"คุณสามารถนำเสนอข้อมูลนำเข้าที่เป็นภาพตัวเลขพร้อมผลลัพธ์ที่คาดหวังได้" },
+      { en:"numerical", pos:"adj.", phonetic:"นิว-เมอ-ริ-เคิล", meanings:["เป็นตัวเลข, เกี่ยวกับตัวเลข","ในเชิงจำนวน","ด้านตัวเลข"],
+        example:"The drive towards numerical and managerial performance indicators has already been mentioned.",
+        exampleTh:"การมุ่งไปสู่ตัวชี้วัดผลงานเชิงตัวเลขและการบริหารได้ถูกกล่าวถึงไปแล้ว" },
+      { en:"objective", pos:"n.", phonetic:"อ็อบ-เจค-ทิฟ", meanings:["วัตถุประสงค์","เป้าหมาย","จุดมุ่งหมาย"],
+        example:"We succeeded in our prime objective of cutting costs.",
+        exampleTh:"เราประสบความสำเร็จในเป้าหมายหลักคือการลดต้นทุน" },
+      { en:"objection", pos:"n.", phonetic:"อ็อบ-เจค-ชั่น", meanings:["การคัดค้าน","ข้อโต้แย้ง","การไม่เห็นด้วย"],
+        example:"My one objection is that I don't think such an amendment is necessary.",
+        exampleTh:"ข้อคัดค้านเดียวของผมคือผมไม่คิดว่าการแก้ไขนี้จำเป็น" },
+      { en:"occupant", pos:"n.", phonetic:"อ็อค-คิว-เพินท์", meanings:["ผู้เช่าอาศัย, ผู้ครอบครอง","ผู้อยู่อาศัย","ผู้ใช้พื้นที่"],
+        example:"There are many empty offices seeking new occupants.",
+        exampleTh:"มีสำนักงานว่างจำนวนมากที่กำลังหาผู้เช่ารายใหม่" },
+      { en:"official", pos:"adj.", phonetic:"อะ-ฟิช-เชิล", meanings:["อย่างเป็นทางการ","ทางการ","ได้รับการรับรอง"],
+        example:"You have to get official permission to build a new office.",
+        exampleTh:"คุณต้องขอใบอนุญาตอย่างเป็นทางการเพื่อสร้างสำนักงานใหม่" },
+      { en:"offer", pos:"n.", phonetic:"ออฟ-เฟอร์", meanings:["ข้อเสนอ","การเสนอ","ข้อเสนอพิเศษ"],
+        example:"I refer to your recent application and am pleased to offer you the post of editor.",
+        exampleTh:"อ้างอิงจากใบสมัครล่าสุดของคุณ ผมยินดีที่จะเสนอตำแหน่งบรรณาธิการให้คุณ" },
+      { en:"officer", pos:"n.", phonetic:"ออฟ-ฟิ-เซอร์", meanings:["เจ้าหน้าที่","นายทหาร","ผู้บริหารระดับหนึ่ง"],
+        example:"He's a retired army intelligence officer.",
+        exampleTh:"เขาเป็นอดีตเจ้าหน้าที่ข่าวกรองทหารบก" },
+      { en:"operate", pos:"v.", phonetic:"ออพ-เพอ-เรท", meanings:["ปฏิบัติ","ดำเนินการ","ทำงาน (ของเครื่องจักร)"],
+        example:"Solar panels can only operate in sunlight.",
+        exampleTh:"แผงโซลาร์เซลล์สามารถทำงานได้เฉพาะเมื่อมีแสงแดดเท่านั้น" },
+      { en:"opinion", pos:"n.", phonetic:"โอ-พิน-เนี่ยน", meanings:["ความคิดเห็น","ทัศนะ","มุมมอง"],
+        example:"In my personal opinion, it's a very sound investment.",
+        exampleTh:"ในความเห็นส่วนตัวของผม นี่เป็นการลงทุนที่มั่นคงมาก" },
+      { en:"opportunity", pos:"n.", phonetic:"ออพ-เพอร์-ทู-นิ-ที", meanings:["โอกาส","ช่องทาง","จังหวะที่เหมาะสม"],
+        example:"There'll be plenty of opportunity for relaxing once the work is done.",
+        exampleTh:"จะมีโอกาสได้พักผ่อนมากมายเมื่องานเสร็จสิ้นแล้ว" },
+      { en:"opponent", pos:"n.", phonetic:"โอ-โพ-เนินท์", meanings:["คู่แข่ง, ฝ่ายตรงข้าม","คู่ต่อสู้","ผู้คัดค้าน"],
+        example:"She proved a formidable opponent in the debating chamber.",
+        exampleTh:"เธอพิสูจน์ตัวเองว่าเป็นคู่ต่อสู้ที่น่าเกรงขามในห้องโต้วาที" },
+      { en:"occur", pos:"v.", phonetic:"โอ-เคอร์", meanings:["เกิดขึ้น, มีอยู่","ปรากฏขึ้น","เกิดมีขึ้น"],
+        example:"These symptoms occur in some patients but not in others.",
+        exampleTh:"อาการเหล่านี้เกิดขึ้นในผู้ป่วยบางคน แต่ไม่ใช่ทุกคน" },
+      { en:"overview", pos:"n.", phonetic:"โอ-เวอร์-วิว", meanings:["ภาพรวม","สรุปโดยรวม","มุมมองกว้างๆ"],
+        example:"The second chapter will provide an overview of the issues involved.",
+        exampleTh:"บทที่สองจะให้ภาพรวมของประเด็นต่างๆ ที่เกี่ยวข้อง" },
+      { en:"overdue", pos:"adj.", phonetic:"โอ-เวอร์-ดิว", meanings:["เกินกำหนด","ค้างชำระ","ล่าช้ากว่ากำหนด"],
+        example:"The rent is now overdue.",
+        exampleTh:"ค่าเช่าตอนนี้เกินกำหนดชำระแล้ว" },
+      { en:"outline", pos:"n.", phonetic:"เอาท์-ไลน์", meanings:["เค้าโครง","โครงร่าง","สรุปแนวทาง"],
+        example:"You should draw up a plan or outline for the essay.",
+        exampleTh:"คุณควรร่างแผนหรือโครงร่างสำหรับเรียงความก่อน" },
+      { en:"oversee", pos:"v.", phonetic:"โอ-เวอร์-ซี", meanings:["ควบคุม, ตรวจสอบ","กำกับดูแล","ควบคุมดูแล"],
+        example:"He personally oversaw the design of all the rooms.",
+        exampleTh:"เขากำกับดูแลการออกแบบห้องทั้งหมดด้วยตัวเอง" },
+      { en:"overtime", pos:"n.", phonetic:"โอ-เวอร์-ไทม์", meanings:["เวลาพิเศษที่นอกเหนือจากเวลาทำงานปกติ","การทำงานล่วงเวลา","ค่าล่วงเวลา"],
+        example:"The overtime costs alone have used up the public safety budget.",
+        exampleTh:"ค่าล่วงเวลาเพียงอย่างเดียวก็ใช้งบประมาณด้านความปลอดภัยสาธารณะไปหมดแล้ว" },
+      { en:"own", pos:"v.", phonetic:"โอว์น", meanings:["เป็นเจ้าของ, ครอบครอง","ถือครองกรรมสิทธิ์","มีไว้ในความเป็นเจ้าของ"],
+        example:"He owns and operates an eco-tourism company.",
+        exampleTh:"เขาเป็นเจ้าของและดำเนินกิจการบริษัทท่องเที่ยวเชิงนิเวศ" },
+      { en:"package", pos:"n.", phonetic:"แพค-เคจ", meanings:["บรรจุภัณฑ์","หีบห่อ","ชุดข้อเสนอ"],
+        example:"I sent the books in one big package.",
+        exampleTh:"ผมส่งหนังสือมาในหีบห่อใหญ่หนึ่งชิ้น" },
+      { en:"pact", pos:"n.", phonetic:"แพคท์", meanings:["สัญญา, ข้อตกลง","ข้อผูกพันร่วมกัน","สนธิสัญญา"],
+        example:"They have made a pact with each other not to speak about their differences in public.",
+        exampleTh:"พวกเขาทำข้อตกลงร่วมกันว่าจะไม่พูดถึงความขัดแย้งของกันและกันในที่สาธารณะ" },
+      { en:"parcel", pos:"n.", phonetic:"พาร์-เซิล", meanings:["พัสดุ","ห่อพัสดุ","ของที่ส่งทางไปรษณีย์"],
+        example:"She went to collect her parcel from the depot.",
+        exampleTh:"เธอไปรับพัสดุของเธอที่คลังสินค้า" },
+      { en:"participant", pos:"n.", phonetic:"พาร์-ทิส-สิ-เพินท์", meanings:["ผู้เข้าร่วม","ผู้มีส่วนร่วม","สมาชิกที่เข้าร่วม"],
+        example:"Participants were asked to choose one of four topics for the lunch sessions.",
+        exampleTh:"ผู้เข้าร่วมถูกขอให้เลือกหัวข้อหนึ่งจากสี่หัวข้อสำหรับช่วงมื้อกลางวัน" },
+      { en:"partner", pos:"n.", phonetic:"พาร์ท-เนอร์", meanings:["หุ้นส่วน, ผู้ร่วมมือ","คู่ค้า","หุ้นส่วนทางธุรกิจ"],
+        example:"He has recently been made a junior partner in the family business.",
+        exampleTh:"เขาเพิ่งได้รับการแต่งตั้งเป็นหุ้นส่วนระดับรองในธุรกิจครอบครัว" },
+      { en:"parking lot", pos:"n.", phonetic:"พาร์-กิ้ง ลอท", meanings:["ที่จอดรถ","ลานจอดรถ","สถานที่จอดรถ"],
+        example:"Found him in a parking lot in Brentwood.",
+        exampleTh:"พบเขาอยู่ในลานจอดรถที่เบรนต์วูด" },
+      { en:"personnel", pos:"n.", phonetic:"เพอร์-ซอน-เนล", meanings:["พนักงาน, บุคลากร","เจ้าหน้าที่","กำลังพล"],
+        example:"There is a severe shortage of skilled personnel.",
+        exampleTh:"ขาดแคลนบุคลากรที่มีทักษะอย่างรุนแรง" },
+      { en:"personal", pos:"adj.", phonetic:"เพอร์-ซอน-เนิล", meanings:["ส่วนบุคคล","ส่วนตัว","เฉพาะบุคคล"],
+        example:"I need my own personal space.",
+        exampleTh:"ผมต้องการพื้นที่ส่วนตัวของตัวเอง" },
+      { en:"permanent", pos:"adj.", phonetic:"เพอร์-มะ-เนินท์", meanings:["ถาวร","ตลอดกาล","ยั่งยืน"],
+        example:"We decided to make the arrangement permanent.",
+        exampleTh:"เราตัดสินใจทำให้ข้อตกลงนี้เป็นแบบถาวร" },
+      { en:"proposal", pos:"n.", phonetic:"โพร-โพ-เซิล", meanings:["ข้อเสนอ","ข้อเสนอโครงการ","แผนงานที่เสนอ"],
+        example:"The proposal for a new high-speed railway met with strong opposition.",
+        exampleTh:"ข้อเสนอสร้างรถไฟความเร็วสูงสายใหม่ถูกคัดค้านอย่างหนัก" },
+      { en:"productive", pos:"adj.", phonetic:"โพร-ดัค-ทิฟ", meanings:["มีประสิทธิภาพ, ที่เกิดผล","ก่อให้เกิดผลผลิต","ให้ผลลัพธ์ดี"],
+        example:"The aim was to maximize the machine's productive capacity.",
+        exampleTh:"เป้าหมายคือการเพิ่มกำลังการผลิตของเครื่องจักรให้สูงสุด" },
+      { en:"prohibit", pos:"v.", phonetic:"โพร-ฮิบ-บิท", meanings:["ห้าม","สั่งห้าม","ห้ามไม่ให้ทำ"],
+        example:"Smoking is strictly prohibited inside the factory.",
+        exampleTh:"ห้ามสูบบุหรี่ภายในโรงงานโดยเด็ดขาด" },
+      { en:"prohibition", pos:"n.", phonetic:"โพร-อิ-บิช-ชั่น", meanings:["ข้อห้าม, การห้าม","การห้ามตามกฎหมาย","คำสั่งห้าม"],
+        example:"Prohibition of drugs, they say, works no better than prohibition of alcohol did in the United States.",
+        exampleTh:"พวกเขาบอกว่าการห้ามยาเสพติดได้ผลไม่ดีไปกว่าการห้ามแอลกอฮอล์ในสหรัฐฯ" },
+      { en:"priority", pos:"n.", phonetic:"ไพร-ออ-ริ-ที", meanings:["การจัดลำดับความสำคัญ","สิ่งที่สำคัญที่สุด","ลำดับความสำคัญ"],
+        example:"The department must start setting priorities.",
+        exampleTh:"แผนกนี้ต้องเริ่มจัดลำดับความสำคัญของงาน" },
+      { en:"price", pos:"n.", phonetic:"ไพรซ์", meanings:["ราคา","มูลค่าที่ต้องจ่าย","ค่าตอบแทน"],
+        example:"The price of crude oil has risen over the last few months.",
+        exampleTh:"ราคาน้ำมันดิบเพิ่มขึ้นในช่วงไม่กี่เดือนที่ผ่านมา" },
+      { en:"principle", pos:"n.", phonetic:"พริน-ซิ-เพิล", meanings:["ทฤษฎี, กฎ","หลักการ","แนวคิดพื้นฐาน"],
+        example:"There are three fundamental principles of teamwork.",
+        exampleTh:"มีหลักการพื้นฐานสามข้อของการทำงานเป็นทีม" },
+      { en:"private", pos:"adj.", phonetic:"ไพร-เวท", meanings:["ที่เป็นส่วนตัว","ส่วนบุคคล","ไม่เปิดเผยต่อสาธารณะ"],
+        example:"The hotel has 110 bedrooms, all with private bathrooms.",
+        exampleTh:"โรงแรมมีห้องพัก 110 ห้อง แต่ละห้องมีห้องน้ำส่วนตัว" },
+      { en:"predict", pos:"v.", phonetic:"พริ-ดิคท์", meanings:["ทำนาย","คาดการณ์","พยากรณ์"],
+        example:"We can predict with absolute confidence how the newspapers will react.",
+        exampleTh:"เราสามารถคาดการณ์ได้อย่างมั่นใจว่าหนังสือพิมพ์จะตอบสนองอย่างไร" },
+      { en:"permit", pos:"v./n.", phonetic:"เพอร์-มิท", meanings:["อนุญาต / ใบอนุญาต","ยินยอมให้ทำ","เอกสารอนุญาต"],
+        example:"The owners have been unwilling to permit the use of their land.",
+        exampleTh:"เจ้าของไม่เต็มใจที่จะอนุญาตให้ใช้ที่ดินของพวกเขา" },
+      { en:"permission", pos:"n.", phonetic:"เพอร์-มิช-ชั่น", meanings:["การอนุญาต, ความยินยอม","สิทธิ์ที่ได้รับอนุญาต","การอนุมัติให้ทำ"],
+        example:"They applied for permission to put up a temporary structure.",
+        exampleTh:"พวกเขายื่นขออนุญาตสร้างสิ่งปลูกสร้างชั่วคราว" },
+      { en:"purchase", pos:"v.", phonetic:"เพอร์-เชส", meanings:["ซื้อ","จัดซื้อ","ซื้อหา"],
+        example:"We recently purchased a home just outside Las Vegas.",
+        exampleTh:"เราเพิ่งซื้อบ้านหลังหนึ่งอยู่นอกเมืองลาสเวกัส" },
+      { en:"policy", pos:"n.", phonetic:"พอล-ลิ-ซี", meanings:["นโยบาย","แนวทางปฏิบัติ","กรมธรรม์ประกันภัย"],
+        example:"He implemented an aggressive monetary policy to stimulate the economy.",
+        exampleTh:"เขานำนโยบายการเงินเชิงรุกมาใช้เพื่อกระตุ้นเศรษฐกิจ" },
+      { en:"premises", pos:"n.", phonetic:"เพรม-มิ-เซส", meanings:["ที่ดินและสิ่งปลูกสร้าง","สถานที่ประกอบการ","อาคารสถานที่"],
+        example:"The company is looking for larger premises.",
+        exampleTh:"บริษัทกำลังมองหาสถานที่ที่ใหญ่ขึ้น" },
+      { en:"press", pos:"v.", phonetic:"เพรส", meanings:["กด","กดปุ่ม","บีบอัด"],
+        example:"Only press the buzzer if you have the right answer.",
+        exampleTh:"กดกริ่งเฉพาะเมื่อคุณมีคำตอบที่ถูกต้องเท่านั้น" },
+      { en:"process", pos:"n.", phonetic:"พรอ-เซส", meanings:["กระบวนการ","ขั้นตอนการดำเนินงาน","วิธีการดำเนินการ"],
+        example:"The company has introduced a new process for handling complaints.",
+        exampleTh:"บริษัทได้นำกระบวนการใหม่มาใช้จัดการข้อร้องเรียน" },
+      { en:"profile", pos:"n.", phonetic:"โพร-ไฟล์", meanings:["ข้อมูลส่วนตัว","ประวัติโดยย่อ","ภาพลักษณ์โดยรวม"],
+        example:"We first build up a detailed profile of our customers and their requirements.",
+        exampleTh:"เราจะสร้างข้อมูลรายละเอียดของลูกค้าและความต้องการของพวกเขาก่อนเป็นอันดับแรก" },
+      { en:"profession", pos:"n.", phonetic:"โพร-เฟช-ชั่น", meanings:["อาชีพ","วิชาชีพ","งานเฉพาะทาง"],
+        example:"She was at the very top of her profession.",
+        exampleTh:"เธออยู่ในจุดสูงสุดของอาชีพของเธอ" },
+      { en:"progress", pos:"v.", phonetic:"โพร-เกรส", meanings:["ความคืบหน้า","ก้าวหน้าไป","พัฒนาไปข้างหน้า"],
+        example:"We will continue to monitor progress over the next few months.",
+        exampleTh:"เราจะติดตามความคืบหน้าต่อไปในอีกไม่กี่เดือนข้างหน้า" },
+      { en:"progressive", pos:"adj.", phonetic:"โพร-เกรส-ซิฟ", meanings:["ซึ่งก้าวหน้า","เป็นไปตามลำดับขั้น","สมัยใหม่"],
+        example:"Supporters of a progressive income tax argue that it is fairer.",
+        exampleTh:"ผู้สนับสนุนภาษีเงินได้แบบก้าวหน้าโต้แย้งว่ามันยุติธรรมกว่า" },
+      { en:"promote", pos:"v.", phonetic:"โพร-โมท", meanings:["เลื่อนตำแหน่ง","ส่งเสริม","สนับสนุนให้เติบโต"],
+        example:"Dad said he'd be promoted to section manager next year.",
+        exampleTh:"พ่อบอกว่าเขาจะได้เลื่อนตำแหน่งเป็นผู้จัดการฝ่ายในปีหน้า" },
+      { en:"promotion", pos:"n.", phonetic:"โพร-โม-ชั่น", meanings:["การเลื่อนตำแหน่ง","การส่งเสริมการขาย","การปรับตำแหน่งสูงขึ้น"],
+        example:"The new job is a promotion for him.",
+        exampleTh:"งานใหม่นี้ถือเป็นการเลื่อนตำแหน่งสำหรับเขา" },
+      { en:"publicize", pos:"v.", phonetic:"พับ-ลิ-ไซซ์", meanings:["ประชาสัมพันธ์, เผยแพร่","เปิดเผยต่อสาธารณะ","ทำให้เป็นที่รู้จัก"],
+        example:"They will publicize the publishing house and the cafe as well.",
+        exampleTh:"พวกเขาจะประชาสัมพันธ์ทั้งสำนักพิมพ์และร้านกาแฟด้วย" },
+      { en:"probability", pos:"n.", phonetic:"พรอบ-บะ-บิล-ลิ-ที", meanings:["ความน่าจะเป็นไปได้","โอกาสที่จะเกิดขึ้น","ความเป็นไปได้"],
+        example:"The probability is that prices will rise rapidly.",
+        exampleTh:"มีความเป็นไปได้ว่าราคาจะเพิ่มขึ้นอย่างรวดเร็ว" },
+      { en:"polite", pos:"adj.", phonetic:"โพ-ไลท์", meanings:["สุภาพ","มีมารยาท","อ่อนโยน"],
+        example:"Our waiter was very polite and helpful.",
+        exampleTh:"พนักงานเสิร์ฟของเรามีมารยาทดีและช่วยเหลือดีมาก" },
+      { en:"postponement", pos:"n.", phonetic:"โพสท์-โพน-เมินท์", meanings:["การเลื่อนเวลาออกไป","การเลื่อนกำหนดการ","การชะลอออกไป"],
+        example:"Riots led to the postponement of local elections.",
+        exampleTh:"การจลาจลทำให้การเลือกตั้งท้องถิ่นถูกเลื่อนออกไป" },
+      { en:"plumber", pos:"n.", phonetic:"พลัม-เมอร์", meanings:["ช่างประปา","ช่างซ่อมท่อน้ำ","ช่างสุขภัณฑ์"],
+        example:"I think we'll have to call the plumber to fix that tap.",
+        exampleTh:"ผมว่าเราคงต้องเรียกช่างประปามาซ่อมก๊อกน้ำนั้น" },
+      { en:"quote", pos:"v.", phonetic:"โควท", meanings:["อ้างอิง","ยกคำพูด","บอกราคา"],
+        example:"She quotes extensively from the author's diaries.",
+        exampleTh:"เธออ้างอิงเนื้อหาจากบันทึกของผู้เขียนอย่างละเอียด" },
+      { en:"qualification", pos:"n.", phonetic:"ควอล-ลิ-ฟิ-เค-ชั่น", meanings:["คุณสมบัติ","วุฒิการศึกษา","คุณวุฒิ"],
+        example:"In this job, experience counts for more than paper qualifications.",
+        exampleTh:"ในงานนี้ ประสบการณ์สำคัญกว่าวุฒิการศึกษาที่เป็นเอกสาร" },
+      { en:"qualified", pos:"adj.", phonetic:"ควอล-ลิ-ไฟด์", meanings:["ที่มีคุณสมบัติ","มีคุณวุฒิ","ผ่านเกณฑ์"],
+        example:"She is now qualified as a teacher.",
+        exampleTh:"ตอนนี้เธอมีคุณสมบัติเป็นครูแล้ว" },
+      { en:"question", pos:"n.", phonetic:"เควส-ชั่น", meanings:["คำถาม","ประเด็นที่ต้องพิจารณา","ข้อสงสัย"],
+        example:"That's a very interesting question.",
+        exampleTh:"นั่นเป็นคำถามที่น่าสนใจมาก" },
+      { en:"rate", pos:"n./v.", phonetic:"เรท", meanings:["อัตรา / ประเมินค่า","อัตราค่าใช้จ่าย","ระดับ"],
+        example:"The costs of the project are rising at an alarming rate.",
+        exampleTh:"ต้นทุนของโครงการกำลังเพิ่มขึ้นในอัตราที่น่าตกใจ" },
+      { en:"realize", pos:"v.", phonetic:"รี-อะ-ไลซ์", meanings:["ตระหนักถึง","เข้าใจ","รู้ตัว"],
+        example:"I hope you realize the seriousness of this crime.",
+        exampleTh:"ผมหวังว่าคุณจะตระหนักถึงความร้ายแรงของอาชญากรรมนี้" },
+      { en:"recruit", pos:"v./n.", phonetic:"รี-ครูท", meanings:["รับสมัคร / ผู้ถูกรับสมัคร","สรรหาบุคลากร","จ้างพนักงานใหม่"],
+        example:"They recruited more staff to deal with the complaints.",
+        exampleTh:"พวกเขารับพนักงานเพิ่มเพื่อรับมือกับข้อร้องเรียน" },
+      { en:"register", pos:"v.", phonetic:"เรจ-จิส-เทอร์", meanings:["ลงทะเบียน","ขึ้นทะเบียน","จดทะเบียน"],
+        example:"She is officially registered disabled.",
+        exampleTh:"เธอได้ขึ้นทะเบียนเป็นผู้พิการอย่างเป็นทางการ" },
+      { en:"reimburse", pos:"v.", phonetic:"รี-อิม-เบิร์ส", meanings:["คืนเงิน","ชดใช้ค่าใช้จ่าย","จ่ายเงินคืนให้"],
+        example:"We will reimburse any expenses incurred.",
+        exampleTh:"เราจะคืนเงินค่าใช้จ่ายที่เกิดขึ้นทั้งหมด" },
+      { en:"renovate", pos:"v.", phonetic:"เรน-โน-เวท", meanings:["ปรับปรุงใหม่, ทำขึ้นใหม่","ซ่อมแซมปรับปรุง","บูรณะใหม่"],
+        example:"There will be extensive renovations to the hospital.",
+        exampleTh:"จะมีการปรับปรุงโรงพยาบาลครั้งใหญ่" },
+      { en:"result", pos:"n.", phonetic:"รี-ซัลท์", meanings:["ผลลัพธ์","ผลที่ได้","บทสรุปสุดท้าย"],
+        example:"We have worked very hard, and the result is amazing.",
+        exampleTh:"เราทำงานหนักมาก และผลลัพธ์ก็น่าทึ่งมาก" },
+      { en:"refund", pos:"v./n.", phonetic:"รี-ฟันด์", meanings:["คืนเงิน / เงินคืน","จ่ายคืนให้","การคืนเงินให้ลูกค้า"],
+        example:"We will refund you your money in full.",
+        exampleTh:"เราจะคืนเงินให้คุณเต็มจำนวน" },
+      { en:"relevant", pos:"adj.", phonetic:"เรล-ลิ-เวินท์", meanings:["ที่เกี่ยวข้อง","สอดคล้องกับเรื่อง","ตรงประเด็น"],
+        example:"These comments are not directly relevant to this inquiry.",
+        exampleTh:"ความคิดเห็นเหล่านี้ไม่เกี่ยวข้องโดยตรงกับการสอบสวนครั้งนี้" },
+      { en:"regular", pos:"adj.", phonetic:"เรก-กิว-ล่าร์", meanings:["ประจำ","สม่ำเสมอ","เป็นประจำตามกำหนด"],
+        example:"We also hold a regular monthly meeting.",
+        exampleTh:"เรายังจัดประชุมประจำเดือนอย่างสม่ำเสมอด้วย" },
+      { en:"recommendation", pos:"n.", phonetic:"เรค-เคอ-เมน-เด-ชั่น", meanings:["ข้อเสนอแนะ","คำแนะนำ","การแนะนำให้"],
+        example:"The major recommendation is for a change in the law.",
+        exampleTh:"ข้อเสนอแนะหลักคือให้มีการเปลี่ยนแปลงกฎหมาย" },
+      { en:"reception", pos:"n.", phonetic:"รี-เซพ-ชั่น", meanings:["แผนกต้อนรับ","การตอบรับ","งานเลี้ยงต้อนรับ"],
+        example:"For more information, please contact the reception desk.",
+        exampleTh:"หากต้องการข้อมูลเพิ่มเติม กรุณาติดต่อแผนกต้อนรับ" },
+      { en:"reduce", pos:"v.", phonetic:"รี-ดิวซ์", meanings:["ลด","ทำให้น้อยลง","ลดทอน"],
+        example:"Costs have been reduced by 20% over the past year.",
+        exampleTh:"ต้นทุนลดลง 20% ในช่วงปีที่ผ่านมา" },
+      { en:"reminder", pos:"n.", phonetic:"รี-ไมน์-เดอร์", meanings:["การแจ้งเตือน","สิ่งเตือนความจำ","จดหมายเตือน"],
+        example:"We were sent a reminder about the next meeting.",
+        exampleTh:"เราได้รับการแจ้งเตือนเกี่ยวกับการประชุมครั้งต่อไป" },
+      { en:"rival", pos:"n.", phonetic:"ไร-เวิล", meanings:["คู่แข่ง","ปรปักษ์","ผู้แข่งขันด้วย"],
+        example:"She has no rivals for the job.",
+        exampleTh:"เธอไม่มีคู่แข่งสำหรับตำแหน่งนี้เลย" },
+      { en:"salary", pos:"n.", phonetic:"แซล-ละ-รี", meanings:["เงินเดือน","ค่าจ้างประจำ","รายได้ประจำเดือน"],
+        example:"The CEO received a salary of $1 million.",
+        exampleTh:"ซีอีโอได้รับเงินเดือนสูงถึง 1 ล้านดอลลาร์" },
+      { en:"sanction", pos:"n.", phonetic:"แซงค์-ชั่น", meanings:["การอนุมัติ, การอนุญาตอย่างเป็นทางการ","มาตรการลงโทษ","การรับรอง"],
+        example:"Their ideas received official sanction at the meeting.",
+        exampleTh:"แนวคิดของพวกเขาได้รับการอนุมัติอย่างเป็นทางการในที่ประชุม" },
+      { en:"satisfaction", pos:"n.", phonetic:"แซท-ทิส-แฟค-ชั่น", meanings:["ความพึงพอใจ","ความพอใจ","ความประทับใจ"],
+        example:"The company is trying to improve customer satisfaction.",
+        exampleTh:"บริษัทกำลังพยายามปรับปรุงความพึงพอใจของลูกค้า" },
+      { en:"schedule", pos:"n.", phonetic:"สเก็ด-จูล", meanings:["กำหนดการ, ตารางรายการ","ตารางเวลา","แผนงานตามเวลา"],
+        example:"I have no time available in my regular schedule.",
+        exampleTh:"ผมไม่มีเวลาว่างเลยในตารางงานประจำของผม" },
+      { en:"session", pos:"n.", phonetic:"เซส-ชั่น", meanings:["การประชุม","ช่วงเวลาทำกิจกรรม","คาบเรียน"],
+        example:"We still have a number of weeks before the current legislative session ends.",
+        exampleTh:"เรายังมีเวลาอีกหลายสัปดาห์ก่อนที่สมัยประชุมสภานิติบัญญัติปัจจุบันจะสิ้นสุด" },
+      { en:"secretary", pos:"n.", phonetic:"เซค-เคร-เทอ-รี", meanings:["เลขานุการ","เจ้าหน้าที่ธุรการ","รัฐมนตรี (บางประเทศ)"],
+        example:"Please contact my secretary to make an appointment.",
+        exampleTh:"กรุณาติดต่อเลขานุการของผมเพื่อทำการนัดหมาย" },
+      { en:"specialist", pos:"n.", phonetic:"สเปเชิล-ลิสท์", meanings:["ผู้เชี่ยวชาญ","ผู้ชำนาญการเฉพาะทาง","ผู้ชำนาญพิเศษ"],
+        example:"She is a specialist in children's literature.",
+        exampleTh:"เธอเป็นผู้เชี่ยวชาญด้านวรรณกรรมเยาวชน" },
+      { en:"specialize", pos:"v.", phonetic:"สเปเชิล-ไลซ์", meanings:["เชี่ยวชาญ, ชำนาญ","มุ่งเน้นเฉพาะทาง","ทำงานเฉพาะด้าน"],
+        example:"He specialized in criminal law.",
+        exampleTh:"เขาเชี่ยวชาญด้านกฎหมายอาญา" },
+      { en:"scheme", pos:"n.", phonetic:"สคีม", meanings:["แบบแผน, แผนผัง","โครงการ","แผนการ"],
+        example:"The scheme allows customers to trade in their own computer against the cost of a new one.",
+        exampleTh:"โครงการนี้ให้ลูกค้านำคอมพิวเตอร์เครื่องเดิมมาแลกส่วนลดกับเครื่องใหม่ได้" },
+      { en:"specify", pos:"v.", phonetic:"สเปซ-ซิ-ไฟ", meanings:["ระบุ, บ่งชี้","กำหนดรายละเอียด","แจ้งชัดเจน"],
+        example:"She did not specify precisely how many people were involved in the incident.",
+        exampleTh:"เธอไม่ได้ระบุอย่างชัดเจนว่ามีคนเกี่ยวข้องกับเหตุการณ์นี้กี่คน" },
+      { en:"stationery", pos:"n.", phonetic:"สเต-ชั่น-เนอ-รี", meanings:["เครื่องเขียน","อุปกรณ์สำนักงาน","กระดาษและปากกา"],
+        example:"Let's go to the stationery store first.",
+        exampleTh:"ไปที่ร้านเครื่องเขียนก่อนกันเถอะ" },
+      { en:"strategy", pos:"n.", phonetic:"สแตรท-ทิ-จี้", meanings:["กลยุทธ์","แผนยุทธศาสตร์","วิธีการดำเนินงาน"],
+        example:"The company will now focus its strategy on its core business areas.",
+        exampleTh:"บริษัทจะมุ่งเน้นกลยุทธ์ไปที่ธุรกิจหลักของตนต่อจากนี้" },
+      { en:"strike", pos:"n.", phonetic:"สไตรค์", meanings:["การนัดหยุดงาน","การประท้วงหยุดงาน","การโจมตี"],
+        example:"The strike paralysed the port.",
+        exampleTh:"การนัดหยุดงานทำให้ท่าเรือเป็นอัมพาต" },
+      { en:"submit", pos:"v.", phonetic:"ซับ-มิท", meanings:["ส่ง, เสนอ, ยื่น (เอกสาร, งาน)","นำเสนอ","ยอมจำนน"],
+        example:"Six groups were invited to submit proposals for the research.",
+        exampleTh:"หกกลุ่มได้รับเชิญให้ยื่นข้อเสนอสำหรับงานวิจัยนี้" },
+      { en:"subsidiary", pos:"n.", phonetic:"ซับ-ซิด-เดีย-รี", meanings:["บริษัทสาขา","บริษัทในเครือ","บริษัทลูก"],
+        example:"It's a subsidiary of Bixton Ganic Food.",
+        exampleTh:"มันคือบริษัทในเครือของ Bixton Ganic Food" },
+      { en:"systematic", pos:"adj.", phonetic:"ซิส-เทอ-แมท-ทิค", meanings:["เป็นระบบ","มีระเบียบแบบแผน","ตามขั้นตอน"],
+        example:"She was thorough and systematic in her acquisition of the collection.",
+        exampleTh:"เธอรวบรวมคอลเลกชันนี้อย่างละเอียดและเป็นระบบ" },
+      { en:"target", pos:"n.", phonetic:"ทาร์-เกท", meanings:["เป้าหมาย","จุดมุ่งหมาย","วัตถุประสงค์ที่ตั้งไว้"],
+        example:"The firm is on track to achieve its growth target for the year.",
+        exampleTh:"บริษัทกำลังเดินหน้าไปสู่เป้าหมายการเติบโตของปีนี้" },
+      { en:"tackle", pos:"v.", phonetic:"แทค-เคิล", meanings:["จัดการแก้ปัญหา","รับมือกับ","เข้าจัดการ"],
+        example:"I think I'll tackle the repairs next weekend.",
+        exampleTh:"ผมคิดว่าจะจัดการซ่อมแซมในสุดสัปดาห์หน้า" },
+      { en:"take over as", pos:"phrv.", phonetic:"เทค โอ-เวอร์ แอส", meanings:["เข้าทำงานต่อ, รับตำแหน่งต่อ","สืบทอดตำแหน่ง","เข้ามาแทนที่"],
+        example:"Mitch is angling to oust you and take over as CEO.",
+        exampleTh:"มิตช์กำลังพยายามขับไล่คุณออกและเข้ารับตำแหน่งซีอีโอแทน" },
+      { en:"task", pos:"n.", phonetic:"ทาสค์", meanings:["ภารกิจ","งานที่ได้รับมอบหมาย","หน้าที่ที่ต้องทำ"],
+        example:"The first task for the new leader is to focus on the economy.",
+        exampleTh:"ภารกิจแรกของผู้นำคนใหม่คือการมุ่งเน้นไปที่เศรษฐกิจ" },
+      { en:"tardily", pos:"adv.", phonetic:"ทาร์-ดิ-ลี", meanings:["ช้ากว่ากำหนด","ล่าช้า","เชื่องช้า"],
+        example:"I am responding tardily to your letter of last month.",
+        exampleTh:"ผมตอบจดหมายของคุณเมื่อเดือนที่แล้วช้าไปหน่อย" },
+      { en:"technical", pos:"adj.", phonetic:"เทค-นิ-เคิล", meanings:["ที่เชี่ยวชาญเฉพาะทาง","ในเชิงเทคนิค","ด้านเทคนิค"],
+        example:"The organization provides technical assistance to farmers.",
+        exampleTh:"องค์กรนี้ให้ความช่วยเหลือด้านเทคนิคแก่เกษตรกร" },
+      { en:"technician", pos:"n.", phonetic:"เทค-นิช-เชิน", meanings:["เจ้าหน้าที่เทคนิค","ช่างเทคนิค","ผู้ชำนาญด้านเทคนิค"],
+        example:"I'm a technician and a doctor.",
+        exampleTh:"ผมเป็นทั้งช่างเทคนิคและแพทย์" },
+      { en:"transfer", pos:"v.", phonetic:"แทรนส์-เฟอร์", meanings:["โอน, ย้าย","ส่งต่อ","เปลี่ยนที่"],
+        example:"His superiors transferred him to easier assignments.",
+        exampleTh:"หัวหน้างานของเขาย้ายเขาไปทำงานที่ง่ายกว่า" },
+      { en:"tenant", pos:"n.", phonetic:"เทน-เนินท์", meanings:["ผู้เช่า","ผู้เช่าอาศัย","ผู้เช่าพื้นที่"],
+        example:"They had evicted their tenants for non-payment of rent.",
+        exampleTh:"พวกเขาไล่ผู้เช่าออกเนื่องจากไม่จ่ายค่าเช่า" },
+      { en:"temporary", pos:"adj.", phonetic:"เทม-เพอ-เรอ-รี", meanings:["ชั่วคราว","ไม่ถาวร","ระยะสั้น"],
+        example:"I'm looking for some temporary work.",
+        exampleTh:"ผมกำลังมองหางานชั่วคราวอยู่" },
+      { en:"transmit", pos:"v.", phonetic:"แทรนส์-มิท", meanings:["ส่งผ่าน, ถ่ายทอด","ส่งสัญญาณ","แพร่กระจาย"],
+        example:"The data will be automatically transmitted from one part of the system to another.",
+        exampleTh:"ข้อมูลจะถูกส่งผ่านโดยอัตโนมัติจากส่วนหนึ่งของระบบไปยังอีกส่วนหนึ่ง" },
+      { en:"transportation", pos:"n.", phonetic:"แทรนส์-พอร์-เท-ชั่น", meanings:["การขนส่ง","ระบบขนส่ง","การคมนาคม"],
+        example:"The strike brought the transportation system to a halt.",
+        exampleTh:"การนัดหยุดงานทำให้ระบบขนส่งหยุดชะงักลง" },
+      { en:"turnover", pos:"n.", phonetic:"เทิร์น-โอ-เวอร์", meanings:["อัตราการลาออก","ยอดขายรวม","อัตราการหมุนเวียน"],
+        example:"The new offices have reduced the very high rates of staff turnover.",
+        exampleTh:"สำนักงานใหม่ช่วยลดอัตราการลาออกของพนักงานที่เคยสูงมากได้" },
+      { en:"unconditional", pos:"adj.", phonetic:"อัน-คอน-ดิช-ชอน-เนิล", meanings:["โดยไม่มีเงื่อนไข","ไม่มีข้อจำกัด","แบบเบ็ดเสร็จ"],
+        example:"They demanded the unconditional withdrawal of military forces.",
+        exampleTh:"พวกเขาเรียกร้องให้ถอนกำลังทหารออกโดยไม่มีเงื่อนไข" },
+      { en:"unify", pos:"v.", phonetic:"ยู-นิ-ไฟ", meanings:["ทำให้เป็นหน่วยเดียวกัน","รวมเป็นหนึ่ง","ผนวกรวมกัน"],
+        example:"The new leader hopes to unify the country.",
+        exampleTh:"ผู้นำคนใหม่หวังที่จะรวมประเทศให้เป็นหนึ่งเดียว" },
+      { en:"understand", pos:"v.", phonetic:"อัน-เดอร์-สแตนด์", meanings:["เข้าใจ","เข้าใจถ่องแท้","หยั่งรู้"],
+        example:"She didn't understand the form she was signing.",
+        exampleTh:"เธอไม่เข้าใจแบบฟอร์มที่เธอกำลังเซ็นชื่อ" },
+      { en:"unfavorable", pos:"adj.", phonetic:"อัน-เฟ-เวอ-ระ-เบิล", meanings:["เสียเปรียบ","ไม่เป็นผลดี","ไม่เอื้ออำนวย"],
+        example:"The country's geographical position is highly unfavourable.",
+        exampleTh:"ตำแหน่งทางภูมิศาสตร์ของประเทศนี้เสียเปรียบอย่างมาก" },
+      { en:"vacancy", pos:"n.", phonetic:"เว-เคิน-ซี", meanings:["ตำแหน่งว่าง","ตำแหน่งงานที่เปิดรับ","ที่ว่างสำหรับพนักงานใหม่"],
+        example:"There's a vacancy in the accounts department.",
+        exampleTh:"มีตำแหน่งงานว่างอยู่ในแผนกบัญชี" },
+      { en:"vacation", pos:"n.", phonetic:"เว-เค-ชั่น", meanings:["วันหยุดพักร้อน","การพักผ่อน","ช่วงปิดเทอม"],
+        example:"We're planning a summer vacation to Europe next year.",
+        exampleTh:"เราวางแผนไปพักร้อนหน้าร้อนที่ยุโรปในปีหน้า" },
+      { en:"valid", pos:"adj.", phonetic:"แวล-ลิด", meanings:["สมบูรณ์","ใช้ได้ตามกฎหมาย","มีผลบังคับใช้"],
+        example:"Vouchers are only valid for races taking place before 31 December.",
+        exampleTh:"บัตรกำนัลใช้ได้เฉพาะการแข่งขันที่จัดขึ้นก่อนวันที่ 31 ธันวาคมเท่านั้น" },
+      { en:"vendor", pos:"n.", phonetic:"เวน-เดอร์", meanings:["ผู้ขาย","ผู้จำหน่าย","พ่อค้าแม่ค้า"],
+        example:"Get a list of vendors who deliver frozen food.",
+        exampleTh:"ขอรายชื่อผู้ขายที่จัดส่งอาหารแช่แข็งหน่อย" },
+      { en:"wage", pos:"n.", phonetic:"เวจ", meanings:["ค่าจ้าง","ค่าแรง","เงินเดือนรายชั่วโมง"],
+        example:"He made a good wage as a trader.",
+        exampleTh:"เขาได้ค่าจ้างดีจากการเป็นพ่อค้า" },
+      { en:"warn", pos:"v.", phonetic:"วอร์น", meanings:["เตือน","แจ้งเตือน","ให้สัญญาณเตือน"],
+        example:"I did try to warn you.",
+        exampleTh:"ผมพยายามเตือนคุณแล้วจริงๆ" },
+      { en:"share", pos:"n.", phonetic:"แชร์", meanings:["หุ้น","ส่วนแบ่ง","สัดส่วนที่ถือครอง"],
+        example:"The company purchased 5.5m shares of the stock this week.",
+        exampleTh:"บริษัทซื้อหุ้นจำนวน 5.5 ล้านหุ้นในสัปดาห์นี้" },
+      { en:"dividend", pos:"n.", phonetic:"ดิฟ-วิ-เดนด์", meanings:["เงินปันผล","ผลตอบแทนจากหุ้น","ส่วนแบ่งกำไร"],
+        example:"Shareholders will receive an interim dividend payment of 50 cents a share.",
+        exampleTh:"ผู้ถือหุ้นจะได้รับเงินปันผลระหว่างกาล 50 เซนต์ต่อหุ้น" },
+      { en:"shareholder", pos:"n.", phonetic:"แชร์-โฮล-เดอร์", meanings:["ผู้ถือหุ้น","เจ้าของหุ้น","ผู้ลงทุนในหุ้น"],
+        example:"Company shareholders approved the merger.",
+        exampleTh:"ผู้ถือหุ้นของบริษัทอนุมัติการควบรวมกิจการ" },
+      { en:"wealth", pos:"n.", phonetic:"เวลธ์", meanings:["ความมั่งคั่ง","ทรัพย์สมบัติ","ความร่ำรวย"],
+        example:"She is a woman of untold wealth.",
+        exampleTh:"เธอเป็นผู้หญิงที่ร่ำรวยมหาศาลอย่างที่ไม่อาจบรรยายได้" },
+      { en:"workforce", pos:"n.", phonetic:"เวิร์ค-ฟอร์ส", meanings:["แรงงาน, คนทำงาน","กำลังแรงงาน","บุคลากรทั้งหมด"],
+        example:"Companies are under pressure to hire a more diverse workforce.",
+        exampleTh:"บริษัทต่างๆ กำลังถูกกดดันให้จ้างแรงงานที่หลากหลายมากขึ้น" },
+      { en:"wholesale", pos:"adv.", phonetic:"โฮล-เซล", meanings:["โดยขายส่ง","ในราคาส่ง","แบบเหมาโหล"],
+        example:"We buy the building materials wholesale.",
+        exampleTh:"เราซื้อวัสดุก่อสร้างแบบขายส่ง" },
+      { en:"worth", pos:"adj.", phonetic:"เวิร์ธ", meanings:["ซึ่งมีค่า, ซึ่งมีมูลค่า","คุ้มค่า","มีมูลค่าเทียบเท่า"],
+        example:"This order is potentially worth millions of pounds to the company.",
+        exampleTh:"คำสั่งซื้อนี้อาจมีมูลค่าหลายล้านปอนด์สำหรับบริษัท" },
+      { en:"xerox", pos:"v.", phonetic:"ซี-รอกซ์", meanings:["ถ่ายเอกสาร","ทำสำเนาเอกสาร","ก็อปปี้เอกสาร"],
+        example:"Could you xerox this letter, please?",
+        exampleTh:"ช่วยถ่ายเอกสารจดหมายฉบับนี้ให้หน่อยได้ไหม" },
+      { en:"yield", pos:"n.", phonetic:"ยีลด์", meanings:["ผลผลิต, ผลตอบแทน","อัตราผลตอบแทน","ผลกำไรจากการลงทุน"],
+        example:"This will give a yield of 10% on your investment.",
+        exampleTh:"สิ่งนี้จะให้ผลตอบแทน 10% จากการลงทุนของคุณ" }
+    ]
+  }
+};
+const DIFFICULTIES = [
+  { key:"easy", label:"ง่าย", pairs:6 },
+  { key:"medium", label:"ปานกลาง", pairs:8 },
+  { key:"hard", label:"ยาก", pairs:10 }
+];
+
+const SCREENS = ['homeScreen','setupScreen','gameScreen','endScreen','quizScreen','quizEndScreen','flashScreen','flashEndScreen','dashboardScreen','addwordScreen'];
+function showScreen(id){
+  SCREENS.forEach(s=> document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function fileNoRandom(){
+  document.getElementById('fileNo').textContent = 'FILE NO. ' + String(Math.floor(Math.random()*900)+100);
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function formatTime(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return `${m}:${sec}`;
+}
+
+function speak(text, lang){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  }catch(err){ console.warn('speech synthesis unavailable', err); }
+}
+
+/* ================= STORAGE ================= */
+function getStats(){
+  try{ return JSON.parse(localStorage.getItem('toeic_stats')||'{}'); }catch(e){ return {}; }
+}
+function saveStats(s){ localStorage.setItem('toeic_stats', JSON.stringify(s)); }
+function statKey(catKey, en){ return catKey+'::'+en; }
+
+function recordResult(catKey, en, isCorrect){
+  const stats = getStats();
+  const k = statKey(catKey, en);
+  const s = stats[k] || { box:1, correct:0, wrong:0, seen:0 };
+  s.seen++;
+  if(isCorrect){ s.correct++; s.box = Math.min(5, s.box+1); }
+  else { s.wrong++; s.box = Math.max(1, s.box-1); }
+  s.lastPlayed = Date.now();
+  stats[k] = s;
+  saveStats(stats);
+}
+
+function getWordWeight(catKey, en){
+  const stats = getStats();
+  const s = stats[statKey(catKey, en)];
+  if(!s) return 3;
+  const boxWeight = {1:5, 2:4, 3:3, 4:2, 5:1};
+  return boxWeight[s.box] || 3;
+}
+
+function getCustomWords(){
+  try{ return JSON.parse(localStorage.getItem('toeic_custom')||'[]'); }catch(e){ return []; }
+}
+function saveCustomWords(arr){ localStorage.setItem('toeic_custom', JSON.stringify(arr)); }
+
+function addSessionRecord(mode, categoryName, total, correct, wrong){
+  const hist = JSON.parse(localStorage.getItem('toeic_sessions')||'[]');
+  hist.unshift({ date:new Date().toISOString(), mode, categoryName, total, correct, wrong });
+  localStorage.setItem('toeic_sessions', JSON.stringify(hist.slice(0,50)));
+}
+
+function getGlobalWordPool(){
+  let all = [];
+  for(const [key,cat] of Object.entries(WORD_BANK)) all = all.concat(cat.words);
+  all = all.concat(getCustomWords());
+  return all;
+}
+
+function buildReviewPool(){
+  const stats = getStats();
+  let allWords = [];
+  for(const [key,cat] of Object.entries(WORD_BANK)){
+    cat.words.forEach(w=> allWords.push(Object.assign({_sourceCat:key}, w)));
+  }
+  getCustomWords().forEach(w=> allWords.push(Object.assign({_sourceCat:'custom'}, w)));
+  const scored = allWords.map(w=>{
+    const s = stats[statKey(w._sourceCat, w.en)];
+    return { w, box: s ? s.box : 99, wrong: s ? s.wrong : 0 };
+  }).filter(x=> x.box <= 3);
+  scored.sort((a,b)=> a.box-b.box || b.wrong-a.wrong);
+  return scored.slice(0,40).map(x=>x.w);
+}
+
+function getCategoryList(){
+  const list = [];
+  for(const [key,cat] of Object.entries(WORD_BANK)){
+    list.push({ key, name:cat.name, words:cat.words, type:'builtin' });
+  }
+  const custom = getCustomWords();
+  if(custom.length > 0){
+    list.push({ key:'custom', name:'คำศัพท์ของฉัน', words:custom, type:'custom' });
+  }
+  const review = buildReviewPool();
+  if(review.length > 0){
+    list.push({ key:'review', name:'ทบทวนคำที่จำยาก', words:review, type:'review' });
+  }
+  return list;
+}
+
+function catKeyResolverFor(cat){
+  if(cat.type === 'review') return (w)=> w._sourceCat || cat.key;
+  return ()=> cat.key;
+}
+
+function weightedSample(words, count, resolver){
+  const pool = words.map(w=>({ w, weight:getWordWeight(resolver(w), w.en) }));
+  const picked = [];
+  const n = Math.min(count, pool.length);
+  for(let i=0;i<n;i++){
+    const totalWeight = pool.reduce((s,x)=>s+x.weight, 0);
+    let r = Math.random()*totalWeight;
+    let idx = 0;
+    for(; idx<pool.length; idx++){
+      r -= pool[idx].weight;
+      if(r <= 0) break;
+    }
+    idx = Math.min(idx, pool.length-1);
+    picked.push(pool[idx].w);
+    pool.splice(idx,1);
+  }
+  return picked;
+}
+
+/* ================= APP STATE / NAV ================= */
+let appState = { mode:'match', categoryKey:'finance', difficulty:'easy', categoryList:[] };
+
+document.querySelectorAll('.mode-card').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const mode = btn.dataset.mode;
+    if(mode === 'dashboard'){ renderDashboard(); showScreen('dashboardScreen'); return; }
+    if(mode === 'addword'){ renderCustomList(); showScreen('addwordScreen'); return; }
+    openSetupForMode(mode);
+  });
+});
+
+function openSetupForMode(mode){
+  appState.mode = mode;
+  const titles = { match:'เลือกหมวดคำศัพท์ (จับคู่)', quiz:'เลือกหมวดคำศัพท์ (ทำข้อสอบ)', flashcard:'เลือกหมวดคำศัพท์ (Flashcard)' };
+  document.getElementById('setupTitle').textContent = titles[mode] || 'เลือกหมวดคำศัพท์';
+  renderCategoryChoices();
+  renderDifficultyChoices();
+  showScreen('setupScreen');
+}
+
+function renderCategoryChoices(){
+  appState.categoryList = getCategoryList();
+  if(!appState.categoryList.find(c=>c.key===appState.categoryKey)){
+    appState.categoryKey = appState.categoryList[0].key;
+  }
+  const row = document.getElementById('categoryRow');
+  row.innerHTML = '';
+  appState.categoryList.forEach(cat=>{
+    const el = document.createElement('button');
+    el.className = 'choice-card' + (cat.key===appState.categoryKey ? ' active':'');
+    let badge = '';
+    if(cat.type==='custom') badge = '<span class="cat-badge custom">ของฉัน</span>';
+    if(cat.type==='review') badge = '<span class="cat-badge review">ทบทวน</span>';
+    el.innerHTML = `<span class="name">${cat.name}${badge}</span><span class="meta">${cat.words.length} คำศัพท์</span>`;
+    el.onclick = ()=>{ appState.categoryKey = cat.key; renderCategoryChoices(); };
+    row.appendChild(el);
+  });
+}
+
+function renderDifficultyChoices(){
+  const row = document.getElementById('difficultyRow');
+  row.innerHTML = '';
+  DIFFICULTIES.forEach(d=>{
+    const el = document.createElement('button');
+    el.className = 'choice-card' + (d.key===appState.difficulty ? ' active':'');
+    el.innerHTML = `<span class="name">${d.label}</span><span class="meta">${d.pairs} คำ</span>`;
+    el.onclick = ()=>{ appState.difficulty = d.key; renderDifficultyChoices(); };
+    row.appendChild(el);
+  });
+}
+
+function getSelectedCategory(){
+  return appState.categoryList.find(c=>c.key===appState.categoryKey);
+}
+
+document.getElementById('setupBackBtn').onclick = ()=> showScreen('homeScreen');
+document.getElementById('dashBackBtn').onclick = ()=> showScreen('homeScreen');
+document.getElementById('addwordBackBtn').onclick = ()=> showScreen('homeScreen');
+
+document.getElementById('startBtn').onclick = ()=>{
+  if(appState.mode === 'match') startMatchGame();
+  else if(appState.mode === 'quiz') startQuiz();
+  else if(appState.mode === 'flashcard') startFlashcards();
+};
+
+/* ================= MATCH MODE ================= */
+let matchState = {
+  matchedCount:0, totalPairs:0, wrongCount:0, timer:null, seconds:0, lock:false,
+  selectedEn:null, selectedTh:null, resolver:null, catObj:null
+};
+const colEn = document.getElementById('colEn');
+const colTh = document.getElementById('colTh');
+
+function startMatchGame(){
+  const diff = DIFFICULTIES.find(d=>d.key===appState.difficulty);
+  const cat = getSelectedCategory();
+  const resolver = catKeyResolverFor(cat);
+  const pairsCount = Math.min(diff.pairs, cat.words.length);
+  const chosen = weightedSample(cat.words, pairsCount, resolver);
+
+  matchState.matchedCount = 0;
+  matchState.totalPairs = pairsCount;
+  matchState.wrongCount = 0;
+  matchState.seconds = 0;
+  matchState.lock = false;
+  matchState.selectedEn = null;
+  matchState.selectedTh = null;
+  matchState.resolver = resolver;
+  matchState.catObj = cat;
+  matchState._chosenById = {};
+
+  document.getElementById('hudTotal').textContent = pairsCount;
+  document.getElementById('hudPairs').textContent = '0';
+  document.getElementById('hudWrong').textContent = '0';
+  document.getElementById('hudTime').textContent = '00:00';
+
+  colEn.innerHTML = '<div class="match-col-label">English</div>';
+  colTh.innerHTML = '<div class="match-col-label">ความหมาย</div>';
+
+  const enOrder = chosen.map((w,idx)=>({ id:idx, word:w }));
+  const thOrder = shuffle(chosen.map((w,idx)=>({ id:idx, text:w.meanings[0] })));
+
+  enOrder.forEach(item=>{
+    const w = item.word;
+    matchState._chosenById[item.id] = w;
+    const el = document.createElement('div');
+    el.className = 'match-item en';
+    el.dataset.pairId = item.id;
+    el.dataset.side = 'en';
+    el.tabIndex = 0;
+    const extraMeanings = (w.meanings||[]).slice(1).join(" / ") || '-';
+    el.innerHTML = `
+      <div class="item-main">
+        <div class="item-text">
+          <span class="txt">${w.en}<span class="pos">${w.pos||''}</span></span>
+          <span class="phonetic">${w.phonetic||''}</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="info-btn" aria-label="ดูตัวอย่างประโยค">?</button>
+          <button type="button" class="say-btn" aria-label="ฟังเสียงคำนี้">&#128266;</button>
+        </div>
+      </div>
+      <div class="info-panel hidden">
+        <div class="extra-meanings">ความหมายเพิ่มเติม: ${extraMeanings}</div>
+        ${w.example ? `<div class="example-en">"${w.example}"</div>` : ''}
+        ${w.exampleTh ? `<div class="example-th">${w.exampleTh}</div>` : ''}
+      </div>`;
+    el.addEventListener('click', ()=> handleMatchClick(el));
+    el.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); handleMatchClick(el); } });
+    el.querySelector('.say-btn').addEventListener('click', (e)=>{ e.stopPropagation(); speak(w.en,'en-US'); });
+    el.querySelector('.info-btn').addEventListener('click', (e)=>{ e.stopPropagation(); el.querySelector('.info-panel').classList.toggle('hidden'); });
+    el.querySelector('.info-panel').addEventListener('click', (e)=> e.stopPropagation());
+    colEn.appendChild(el);
+  });
+
+  thOrder.forEach(item=>{
+    const el = document.createElement('div');
+    el.className = 'match-item th';
+    el.dataset.pairId = item.id;
+    el.dataset.side = 'th';
+    el.tabIndex = 0;
+    el.innerHTML = `
+      <div class="item-main">
+        <div class="item-text"><span class="txt">${item.text}</span></div>
+        <div class="item-actions">
+          <button type="button" class="say-btn" aria-label="ฟังเสียงคำนี้">&#128266;</button>
+        </div>
+      </div>`;
+    el.addEventListener('click', ()=> handleMatchClick(el));
+    el.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); handleMatchClick(el); } });
+    el.querySelector('.say-btn').addEventListener('click', (e)=>{ e.stopPropagation(); speak(item.text,'th-TH'); });
+    colTh.appendChild(el);
+  });
+
+  if(matchState.timer) clearInterval(matchState.timer);
+  matchState.timer = setInterval(()=>{
+    matchState.seconds++;
+    document.getElementById('hudTime').textContent = formatTime(matchState.seconds);
+  }, 1000);
+
+  showScreen('gameScreen');
+}
+
+function handleMatchClick(el){
+  if(matchState.lock) return;
+  if(el.classList.contains('matched')) return;
+  const side = el.dataset.side;
+  const key = side==='en' ? 'selectedEn' : 'selectedTh';
+
+  if(matchState[key] === el){ el.classList.remove('selected'); matchState[key] = null; return; }
+  if(matchState[key]) matchState[key].classList.remove('selected');
+  el.classList.add('selected');
+  matchState[key] = el;
+
+  if(matchState.selectedEn && matchState.selectedTh){
+    const a = matchState.selectedEn, b = matchState.selectedTh;
+    const isMatch = a.dataset.pairId === b.dataset.pairId;
+    const wordObj = matchState._chosenById[a.dataset.pairId];
+    const enWord = wordObj ? wordObj.en : a.querySelector('.txt').textContent;
+    const catKey = matchState.resolver && wordObj ? matchState.resolver(wordObj) : appState.categoryKey;
+
+    if(isMatch){
+      a.classList.remove('selected'); b.classList.remove('selected');
+      a.classList.add('matched'); b.classList.add('matched');
+      a.querySelector('.say-btn').innerHTML = '&#10003;';
+      b.querySelector('.say-btn').innerHTML = '&#10003;';
+      matchState.selectedEn = null; matchState.selectedTh = null;
+      matchState.matchedCount++;
+      recordResult(catKey, enWord, true);
+      document.getElementById('hudPairs').textContent = matchState.matchedCount;
+      if(matchState.matchedCount === matchState.totalPairs) finishMatchGame();
+    } else {
+      matchState.wrongCount++;
+      recordResult(catKey, enWord, false);
+      document.getElementById('hudWrong').textContent = matchState.wrongCount;
+      a.classList.add('wrong'); b.classList.add('wrong');
+      matchState.lock = true;
+      setTimeout(()=>{
+        a.classList.remove('selected','wrong'); b.classList.remove('selected','wrong');
+        matchState.selectedEn = null; matchState.selectedTh = null;
+        matchState.lock = false;
+      }, 550);
+    }
+  }
+}
+
+function finishMatchGame(){
+  clearInterval(matchState.timer);
+  document.getElementById('endTime').textContent = formatTime(matchState.seconds);
+  document.getElementById('endWrong').textContent = matchState.wrongCount;
+  const attempts = matchState.totalPairs + matchState.wrongCount;
+  const accuracy = Math.round((matchState.totalPairs/attempts)*100);
+  document.getElementById('endAccuracy').textContent = accuracy+'%';
+  document.getElementById('endDesc').textContent = `จับคู่ครบ ${matchState.totalPairs} คู่ ในหมวด "${matchState.catObj.name}"`;
+  addSessionRecord('match', matchState.catObj.name, matchState.totalPairs, matchState.totalPairs, matchState.wrongCount);
+  fileNoRandom();
+  showScreen('endScreen');
+}
+
+document.getElementById('quitBtn').onclick = ()=> openSetupForMode('match');
+document.getElementById('replaySameBtn').onclick = startMatchGame;
+document.getElementById('replayHomeBtn').onclick = ()=> showScreen('homeScreen');
+
+/* ================= QUIZ MODE ================= */
+let quizState = { questions:[], idx:0, correct:0, wrong:0, wrongWords:[], catObj:null };
+
+function buildQuizQuestion(word, pool){
+  const useSentence = !!word.example && Math.random() < 0.7;
+  let candidates = pool.filter(w=>w.en!==word.en);
+  if(candidates.length < 3){
+    const globalPool = getGlobalWordPool().filter(w=> w.en!==word.en && !candidates.some(c=>c.en===w.en));
+    candidates = candidates.concat(shuffle(globalPool));
+  }
+  const distractors = shuffle(candidates).slice(0,3).map(w=>w.en);
+  const options = shuffle([word.en, ...distractors]);
+  return { word, type: useSentence ? 'sentence' : 'meaning', options, answer: word.en };
+}
+
+function startQuiz(){
+  const diff = DIFFICULTIES.find(d=>d.key===appState.difficulty);
+  const cat = getSelectedCategory();
+  const resolver = catKeyResolverFor(cat);
+  const n = Math.min(diff.pairs, cat.words.length);
+  const chosenWords = weightedSample(cat.words, n, resolver);
+
+  quizState.questions = chosenWords.map(w=> buildQuizQuestion(w, cat.words));
+  quizState.idx = 0;
+  quizState.correct = 0;
+  quizState.wrong = 0;
+  quizState.wrongWords = [];
+  quizState.catObj = cat;
+  quizState.resolver = resolver;
+
+  document.getElementById('quizTotal').textContent = quizState.questions.length;
+  showScreen('quizScreen');
+  renderQuizQuestion();
+}
+
+function escapeRegex(str){ return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function renderQuizQuestion(){
+  const q = quizState.questions[quizState.idx];
+  document.getElementById('quizNum').textContent = quizState.idx+1;
+  document.getElementById('quizCorrect').textContent = quizState.correct;
+  document.getElementById('quizWrong').textContent = quizState.wrong;
+
+  const area = document.getElementById('quizQuestionArea');
+  const label = document.getElementById('quizPromptLabel');
+  if(q.type === 'sentence'){
+    label.textContent = 'เลือกคำที่ถูกต้องเติมในประโยค';
+    const re = new RegExp(escapeRegex(q.word.en), 'i');
+    const blanked = q.word.example.replace(re, '<span class="blank">____</span>');
+    area.innerHTML = `<div class="quiz-sentence">${blanked}</div>`;
+  } else {
+    label.textContent = 'เลือกคำภาษาอังกฤษที่ตรงกับความหมายนี้';
+    area.innerHTML = `<div class="quiz-meaning-prompt">${q.word.meanings[0]}</div>`;
+  }
+
+  const optWrap = document.getElementById('quizOptions');
+  optWrap.innerHTML = '';
+  q.options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = ()=> handleQuizAnswer(btn, opt, q);
+    optWrap.appendChild(btn);
+  });
+}
+
+function handleQuizAnswer(btn, opt, q){
+  const allBtns = document.querySelectorAll('#quizOptions .quiz-option');
+  allBtns.forEach(b=> b.disabled = true);
+  const isCorrect = opt === q.answer;
+  const catKey = q.word._sourceCat || appState.categoryKey;
+  recordResult(catKey, q.word.en, isCorrect);
+
+  if(isCorrect){
+    btn.classList.add('correct');
+    quizState.correct++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b=>{ if(b.textContent === q.answer) b.classList.add('correct'); });
+    quizState.wrong++;
+    quizState.wrongWords.push(q.word);
+  }
+  document.getElementById('quizCorrect').textContent = quizState.correct;
+  document.getElementById('quizWrong').textContent = quizState.wrong;
+
+  setTimeout(()=>{
+    quizState.idx++;
+    if(quizState.idx >= quizState.questions.length) finishQuiz();
+    else renderQuizQuestion();
+  }, 1100);
+}
+
+function finishQuiz(){
+  const total = quizState.questions.length;
+  const acc = total>0 ? Math.round(quizState.correct/total*100) : 0;
+  document.getElementById('quizEndDesc').textContent = `หมวด "${quizState.catObj.name}"`;
+  document.getElementById('quizEndScore').textContent = `${quizState.correct}/${total}`;
+  document.getElementById('quizEndAccuracy').textContent = acc+'%';
+  document.getElementById('quizEndWrongCount').textContent = quizState.wrong;
+
+  const wrongListEl = document.getElementById('quizWrongList');
+  if(quizState.wrongWords.length === 0){
+    wrongListEl.innerHTML = '<p class="dash-empty">ไม่มีข้อผิดเลย เยี่ยมมาก!</p>';
+  } else {
+    wrongListEl.innerHTML = '<div class="field-label">คำที่ตอบผิด</div>';
+    quizState.wrongWords.forEach(w=>{
+      const row = document.createElement('div');
+      row.className = 'custom-item';
+      row.innerHTML = `<div class="ci-text"><b>${w.en}</b> — ${w.meanings[0]}</div>`;
+      const sayBtn = document.createElement('button');
+      sayBtn.className = 'say-btn';
+      sayBtn.innerHTML = '&#128266;';
+      sayBtn.onclick = ()=> speak(w.en, 'en-US');
+      row.appendChild(sayBtn);
+      wrongListEl.appendChild(row);
+    });
+  }
+
+  addSessionRecord('quiz', quizState.catObj.name, total, quizState.correct, quizState.wrong);
+  fileNoRandom();
+  showScreen('quizEndScreen');
+}
+
+document.getElementById('quizQuitBtn').onclick = ()=> openSetupForMode('quiz');
+document.getElementById('quizReplaySameBtn').onclick = startQuiz;
+document.getElementById('quizReplayHomeBtn').onclick = ()=> showScreen('homeScreen');
+
+/* ================= FLASHCARD MODE ================= */
+let flashState = { cards:[], idx:0, known:0, unknown:0, unknownWords:[], catObj:null };
+
+function startFlashcards(customList){
+  const cat = getSelectedCategory();
+  let list;
+  if(customList){
+    list = customList;
+    flashState.catObj = { name:'คำที่ยังไม่รู้ (ทบทวนซ้ำ)' };
+  } else {
+    const diff = DIFFICULTIES.find(d=>d.key===appState.difficulty);
+    const resolver = catKeyResolverFor(cat);
+    const n = Math.min(diff.pairs, cat.words.length);
+    list = weightedSample(cat.words, n, resolver);
+    flashState.catObj = cat;
+  }
+  flashState.cards = list;
+  flashState.idx = 0;
+  flashState.known = 0;
+  flashState.unknown = 0;
+  flashState.unknownWords = [];
+
+  document.getElementById('flashTotal').textContent = list.length;
+  showScreen('flashScreen');
+  renderFlashcard();
+}
+
+function renderFlashcard(){
+  const card = document.getElementById('flashCard');
+  card.classList.remove('flipped');
+  const w = flashState.cards[flashState.idx];
+  document.getElementById('flashNum').textContent = flashState.idx+1;
+  document.getElementById('flashKnown').textContent = flashState.known;
+  document.getElementById('flashUnknown').textContent = flashState.unknown;
+
+  document.getElementById('flashFront').innerHTML = `
+    <div class="fc-word">${w.en}</div>
+    <div class="fc-pos">${w.pos||''}</div>
+    <div class="fc-phonetic">${w.phonetic||''}</div>
+    <div class="fc-hint">แตะการ์ดเพื่อดูความหมาย</div>`;
+
+  const extra = (w.meanings||[]).slice(1).join(' / ');
+  document.getElementById('flashBack').innerHTML = `
+    <div class="fc-meaning">${(w.meanings && w.meanings[0]) || ''}</div>
+    ${extra ? `<div class="fc-extra">ความหมายเพิ่มเติม: ${extra}</div>` : ''}
+    ${w.example ? `<div class="fc-example">"${w.example}"</div>` : ''}
+    ${w.exampleTh ? `<div class="fc-example-th">${w.exampleTh}</div>` : ''}`;
+}
+
+document.getElementById('flashCard').addEventListener('click', ()=>{
+  document.getElementById('flashCard').classList.toggle('flipped');
+});
+
+function flashAnswer(know){
+  const w = flashState.cards[flashState.idx];
+  const catKey = w._sourceCat || appState.categoryKey;
+  recordResult(catKey, w.en, know);
+  if(know) flashState.known++;
+  else { flashState.unknown++; flashState.unknownWords.push(w); }
+  flashState.idx++;
+  if(flashState.idx >= flashState.cards.length) finishFlashcards();
+  else renderFlashcard();
+}
+document.getElementById('flashKnowBtn').onclick = ()=> flashAnswer(true);
+document.getElementById('flashDontKnowBtn').onclick = ()=> flashAnswer(false);
+document.getElementById('flashQuitBtn').onclick = ()=> openSetupForMode('flashcard');
+
+function finishFlashcards(){
+  document.getElementById('flashEndKnown').textContent = flashState.known;
+  document.getElementById('flashEndUnknown').textContent = flashState.unknown;
+  document.getElementById('flashEndDesc').textContent = `หมวด "${flashState.catObj.name}"`;
+  addSessionRecord('flashcard', flashState.catObj.name, flashState.cards.length, flashState.known, flashState.unknown);
+  fileNoRandom();
+  showScreen('flashEndScreen');
+}
+document.getElementById('flashReviewAgainBtn').onclick = ()=>{
+  if(flashState.unknownWords.length === 0){ showScreen('homeScreen'); return; }
+  startFlashcards(flashState.unknownWords);
+};
+document.getElementById('flashReplayHomeBtn').onclick = ()=> showScreen('homeScreen');
+
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  const stats = getStats();
+  const entries = Object.entries(stats);
+  const totalWords = entries.length;
+  const mastered = entries.filter(([k,s])=> s.box >= 4).length;
+  let totalCorrect = 0, totalAttempts = 0;
+  entries.forEach(([k,s])=>{ totalCorrect += s.correct; totalAttempts += (s.correct+s.wrong); });
+  const accuracy = totalAttempts > 0 ? Math.round(totalCorrect/totalAttempts*100) : 0;
+
+  document.getElementById('dashTotalWords').textContent = totalWords;
+  document.getElementById('dashMastered').textContent = mastered;
+  document.getElementById('dashAccuracy').textContent = accuracy+'%';
+
+  const catBars = document.getElementById('dashCatBars');
+  catBars.innerHTML = '';
+  const allCats = Object.entries(WORD_BANK).map(([key,cat])=>({key, name:cat.name, words:cat.words}));
+  const custom = getCustomWords();
+  if(custom.length) allCats.push({key:'custom', name:'คำศัพท์ของฉัน', words:custom});
+
+  allCats.forEach(cat=>{
+    const catStats = cat.words.map(w=> stats[statKey(cat.key, w.en)]).filter(Boolean);
+    const masteredCount = catStats.filter(s=> s.box >= 4).length;
+    const pct = cat.words.length > 0 ? Math.round(masteredCount/cat.words.length*100) : 0;
+    const row = document.createElement('div');
+    row.className = 'dash-cat-row';
+    row.innerHTML = `
+      <div class="dash-cat-label"><span>${cat.name}</span><b>${masteredCount}/${cat.words.length} คำ</b></div>
+      <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct}%"></div></div>`;
+    catBars.appendChild(row);
+  });
+
+  const hist = JSON.parse(localStorage.getItem('toeic_sessions')||'[]');
+  const histEl = document.getElementById('dashHistoryList');
+  if(hist.length === 0){
+    histEl.innerHTML = '<div class="dash-empty">ยังไม่มีประวัติการฝึก ลองเล่นโหมดใดโหมดหนึ่งดูก่อนนะ</div>';
+  } else {
+    histEl.innerHTML = '';
+    const modeLabels = { match:'จับคู่', quiz:'ข้อสอบ', flashcard:'Flashcard' };
+    hist.slice(0,15).forEach(h=>{
+      const acc = h.total > 0 ? Math.round((h.correct/h.total)*100) : 0;
+      const d = new Date(h.date);
+      const dateStr = d.toLocaleDateString('th-TH',{day:'numeric',month:'short'}) + ' ' + d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+      const row = document.createElement('div');
+      row.className = 'dash-history-item';
+      row.innerHTML = `<span><b>${modeLabels[h.mode]||h.mode}</b> · ${h.categoryName} · ${dateStr}</span><span>${acc}%</span>`;
+      histEl.appendChild(row);
+    });
+  }
+}
+
+/* ================= ADD WORD ================= */
+function renderCustomList(){
+  const list = getCustomWords();
+  document.getElementById('customCount').textContent = list.length;
+  const area = document.getElementById('customListArea');
+  if(list.length === 0){
+    area.innerHTML = '<div class="dash-empty">ยังไม่มีคำศัพท์ที่เพิ่มเอง</div>';
+    return;
+  }
+  area.innerHTML = '';
+  list.forEach((w, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'custom-item';
+    row.innerHTML = `<div class="ci-text"><b>${w.en}</b> (${w.pos}) — ${w.meanings[0]}</div>`;
+    const delBtn = document.createElement('button');
+    delBtn.className = 'ci-del';
+    delBtn.innerHTML = '&times;';
+    delBtn.onclick = ()=>{
+      const arr = getCustomWords();
+      arr.splice(idx,1);
+      saveCustomWords(arr);
+      renderCustomList();
+    };
+    row.appendChild(delBtn);
+    area.appendChild(row);
+  });
+}
+
+document.getElementById('fSaveBtn').onclick = ()=>{
+  const en = document.getElementById('fEn').value.trim();
+  const meaning1 = document.getElementById('fMeaning1').value.trim();
+  if(!en || !meaning1){ alert('กรุณาใส่คำศัพท์และความหมายหลักอย่างน้อย'); return; }
+  const pos = document.getElementById('fPos').value;
+  const phonetic = document.getElementById('fPhonetic').value.trim();
+  const m2 = document.getElementById('fMeaning2').value.trim();
+  const m3 = document.getElementById('fMeaning3').value.trim();
+  const example = document.getElementById('fExample').value.trim();
+  const exampleTh = document.getElementById('fExampleTh').value.trim();
+  const meanings = [meaning1];
+  if(m2) meanings.push(m2);
+  if(m3) meanings.push(m3);
+
+  const arr = getCustomWords();
+  arr.push({ en, pos, phonetic, meanings, example, exampleTh });
+  saveCustomWords(arr);
+
+  ['fEn','fPhonetic','fMeaning1','fMeaning2','fMeaning3','fExample','fExampleTh'].forEach(id=> document.getElementById(id).value = '');
+  const msg = document.getElementById('fMsg');
+  msg.classList.remove('hidden');
+  setTimeout(()=> msg.classList.add('hidden'), 2000);
+  renderCustomList();
+};
+
+/* ================= INIT ================= */
+fileNoRandom();
+showScreen('homeScreen');
+</script>
+</body>
+</html>
